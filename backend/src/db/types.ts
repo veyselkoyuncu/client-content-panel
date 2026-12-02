@@ -61,6 +61,11 @@ export interface ContentStatusEventsTable {
   contentTitle: string;
   clientId: string | null;
   clientName: string;
+  /** Set only on `assigned` events; the names survive the user being removed. */
+  fromAssigneeId: string | null;
+  fromAssigneeName: string | null;
+  toAssigneeId: string | null;
+  toAssigneeName: string | null;
   userId: string | null;
   createdAt: ColumnType<Date, Date | undefined, never>;
 }

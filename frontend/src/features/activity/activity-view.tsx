@@ -1,8 +1,8 @@
 "use client";
 
-import { History, Trash2 } from "lucide-react";
+import { History, Trash2, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Pagination } from "@/components/ui/pagination";
@@ -46,32 +46,40 @@ export function ActivityView() {
   const url = useUrlState();
   const clientId = url.get("clientId");
   const statusParam = url.get("status");
-  const deletedOnly = url.get("action") === "deleted";
+  const actionParam = url.get("action");
+  const action = actionParam === "deleted" || actionParam === "assigned" ? actionParam : undefined;
   const status =
-    !deletedOnly && CONTENT_STATUSES.includes(statusParam as ContentStatus) ? (statusParam as ContentStatus) : undefined;
+    !action && CONTENT_STATUSES.includes(statusParam as ContentStatus) ? (statusParam as ContentStatus) : undefined;
   const q = url.get("q");
   const page = Math.max(1, Number(url.get("page")) || 1);
   const setQuery = useCallback((value?: string) => url.set({ q: value, page: null }), [url]);
+
+  // On narrow screens the tab strip scrolls; keep the selected tab in view.
+  const activeTab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [action, status]);
 
   const clients = useClients();
   const activity = useActivity({
     clientId,
     status,
-    action: deletedOnly ? "deleted" : undefined,
+    action,
     q,
     page,
     pageSize: PAGE_SIZE,
   });
 
   const tabs: Array<{ key: string; label: string; active: boolean; select: Record<string, string | null> }> = [
-    { key: "all", label: "Tümü", active: !status && !deletedOnly, select: { status: null, action: null } },
+    { key: "all", label: "Tümü", active: !status && !action, select: { status: null, action: null } },
     ...CONTENT_STATUSES.map((value) => ({
       key: value,
       label: `${STATUS_LABELS[value]} durumuna`,
       active: status === value,
       select: { status: value, action: null },
     })),
-    { key: "deleted", label: "Silinenler", active: deletedOnly, select: { status: null, action: "deleted" } },
+    { key: "assigned", label: "Atamalar", active: action === "assigned", select: { status: null, action: "assigned" } },
+    { key: "deleted", label: "Silinenler", active: action === "deleted", select: { status: null, action: "deleted" } },
   ];
 
   return (
@@ -103,6 +111,7 @@ export function ActivityView() {
         {tabs.map((tab) => (
           <button
             key={tab.key}
+            ref={tab.active ? activeTab : undefined}
             type="button"
             role="tab"
             aria-selected={tab.active}
@@ -115,6 +124,7 @@ export function ActivityView() {
             {CONTENT_STATUSES.includes(tab.key as ContentStatus) && (
               <StatusDot status={tab.key as ContentStatus} className="size-2" />
             )}
+            {tab.key === "assigned" && <UserRound aria-hidden className="size-3.5" />}
             {tab.key === "deleted" && <Trash2 aria-hidden className="size-3.5" />}
             {tab.label}
           </button>

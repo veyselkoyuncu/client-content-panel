@@ -40,7 +40,7 @@
 - [x] Deleting a content writes a `deleted` event with the acting user in the same transaction
 - [x] OpenAPI document generated from the Zod schemas, Swagger UI at `/api/docs`, cookie auth and error format documented
 - [x] Tests for platform, assignee, deletion history and the OpenAPI document
-- [ ] Assignee changes recorded in the history (`assigned` action with the previous and new assignee)
+- [x] Assignee changes recorded in the history (`assigned` action with the previous and new assignee)
 - [ ] MIT license
 
 ## Release

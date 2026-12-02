@@ -104,22 +104,40 @@ export async function remove(db: DB, id: string) {
 }
 
 export function findForUpdate(db: DB, id: string) {
-  return db.selectFrom('contents').select(['status', 'type']).where('id', '=', id).forUpdate().executeTakeFirst();
+  return db.selectFrom('contents').select(['status', 'type', 'assigneeId']).where('id', '=', id).forUpdate().executeTakeFirst();
 }
 
 interface NewEvent {
   contentId: string;
   action: EventAction;
-  fromStatus: ContentStatus | null;
-  toStatus: ContentStatus | null;
+  fromStatus?: ContentStatus | null;
+  toStatus?: ContentStatus | null;
+  fromAssigneeId?: string | null;
+  toAssigneeId?: string | null;
   userId: string;
 }
 
-/** Records an event with a snapshot of the content title and client as they are right now. */
+const userName = (id: string | null | undefined) =>
+  sql<string | null>`(SELECT name FROM users WHERE id = ${id ?? null}::uuid)`;
+
+/** Records an event with a snapshot of the content title, client and assignee names as they are right now. */
 export async function insertEvent(db: DB, event: NewEvent) {
   await db
     .insertInto('contentStatusEvents')
-    .columns(['contentId', 'action', 'fromStatus', 'toStatus', 'userId', 'contentTitle', 'clientId', 'clientName'])
+    .columns([
+      'contentId',
+      'action',
+      'fromStatus',
+      'toStatus',
+      'userId',
+      'contentTitle',
+      'clientId',
+      'clientName',
+      'fromAssigneeId',
+      'fromAssigneeName',
+      'toAssigneeId',
+      'toAssigneeName',
+    ])
     .expression(
       db
         .selectFrom('contents')
@@ -127,12 +145,16 @@ export async function insertEvent(db: DB, event: NewEvent) {
         .select([
           'contents.id',
           sql.lit(event.action).as('action'),
-          sql<ContentStatus | null>`${event.fromStatus}::varchar`.as('fromStatus'),
-          sql<ContentStatus | null>`${event.toStatus}::varchar`.as('toStatus'),
+          sql<ContentStatus | null>`${event.fromStatus ?? null}::varchar`.as('fromStatus'),
+          sql<ContentStatus | null>`${event.toStatus ?? null}::varchar`.as('toStatus'),
           sql<string>`${event.userId}::uuid`.as('userId'),
           'contents.title',
           'clients.id as clientId',
           'clients.name',
+          sql<string | null>`${event.fromAssigneeId ?? null}::uuid`.as('fromAssigneeId'),
+          userName(event.fromAssigneeId).as('fromAssigneeName'),
+          sql<string | null>`${event.toAssigneeId ?? null}::uuid`.as('toAssigneeId'),
+          userName(event.toAssigneeId).as('toAssigneeName'),
         ])
         .where('contents.id', '=', event.contentId),
     )

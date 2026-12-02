@@ -157,6 +157,15 @@ async function main() {
       JOIN contents c ON c.id = e.content_id
       JOIN clients cl ON cl.id = c.client_id
     `.execute(trx);
+
+    await sql`
+      INSERT INTO content_status_events
+        (content_id, action, user_id, created_at, content_title, client_id, client_name, to_assignee_id, to_assignee_name)
+      SELECT c.id, 'assigned', ${admin.id}::uuid, c.created_at + interval '1 minute', c.title, cl.id, cl.name, u.id, u.name
+      FROM contents c
+      JOIN clients cl ON cl.id = c.client_id
+      JOIN users u ON u.id = c.assignee_id
+    `.execute(trx);
   });
 
   console.log(`Seeded ${TEAM.length + 1} users, ${clients.length} clients, ${contents.length} contents.`);

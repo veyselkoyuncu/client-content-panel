@@ -6,7 +6,7 @@ export type ContentType = (typeof CONTENT_TYPES)[number];
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 export type ContentPlatform = (typeof CONTENT_PLATFORMS)[number];
 
-export const EVENT_ACTIONS = ['created', 'status_changed', 'deleted'] as const;
+export const EVENT_ACTIONS = ['created', 'status_changed', 'deleted', 'assigned'] as const;
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 
 /** Only social posts go out on platforms; every other type keeps an empty list. */

@@ -24,7 +24,13 @@ function fromEvents(db: DB) {
 function selectEvents(db: DB) {
   return fromEvents(db)
     .leftJoin('users as u', 'u.id', 'e.userId')
+    .leftJoin('users as fa', 'fa.id', 'e.fromAssigneeId')
+    .leftJoin('users as ta', 'ta.id', 'e.toAssigneeId')
     .select([
+      'e.fromAssigneeId',
+      sql<string | null>`coalesce(fa.name, e.from_assignee_name)`.as('fromAssigneeName'),
+      'e.toAssigneeId',
+      sql<string | null>`coalesce(ta.name, e.to_assignee_name)`.as('toAssigneeName'),
       'e.id',
       'e.action',
       'e.fromStatus',

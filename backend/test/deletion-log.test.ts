@@ -95,6 +95,6 @@ describe('deletion log', () => {
           userId: null,
         })
         .execute(),
-    ).rejects.toThrow(/content_status_events_deleted_has_no_target/);
+    ).rejects.toThrow(/content_status_events_target_status/);
   });
 });

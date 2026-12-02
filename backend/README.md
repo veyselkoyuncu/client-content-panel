@@ -72,7 +72,7 @@ src/
 | `sessions` | Aktif oturumlar; cookie token'ının yalnızca SHA-256 hash'i saklanır |
 | `clients` | Ajansın çalıştığı markalar; ad Türkçe kurallara göre benzersiz |
 | `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi, bağlantı (`link`, yalnızca http/https), sosyal medya içeriği için platformlar (`platforms`) ve sorumlu kişi (`assignee_id`, kullanıcı silinirse boşalır) içerir |
-| `content_status_events` | Hareket geçmişi: oluşturma, durum değişikliği ve silme (`action`), önceki ve yeni durum, yapan kullanıcı, zaman. İçeriğin başlığı ve müşterisi olay anında kopyalanır; içerik silinse de kayıt kalır (`content_id` boşalır) |
+| `content_status_events` | Hareket geçmişi: oluşturma, durum değişikliği, sorumlu değişikliği ve silme (`action`), önceki ve yeni durum, yapan kullanıcı, zaman. İçeriğin başlığı ve müşterisi olay anında kopyalanır; içerik silinse de kayıt kalır (`content_id` boşalır) |
 
 İçerik `type`: `social_post`, `blog_post`, `web_page`, `other`
 İçerik `status`: `draft`, `in_review`, `published`
@@ -90,6 +90,7 @@ Migration'lar `src/db/migrations` altında sıralıdır ve `docker compose up` s
 | `004_content_platforms` | Sosyal medya içeriğine platform listesi; izin verilen değerler ve "yalnızca sosyal medya" kuralı veritabanında da kısıtlı |
 | `005_content_assignee` | İçeriğe isteğe bağlı sorumlu; şifresiz ekip üyelerine izin vermek için `password_hash` boş olabilir |
 | `006_event_snapshot` | Geçmiş içerikten bağımsız: `action` kolonu, başlık ve müşteri kopyası, silmede `CASCADE` yerine `SET NULL`; mevcut kayıtlar doldurulur |
+| `007_assignment_events` | `assigned` olayı: önceki ve yeni sorumlu (adları kopyalanır); aynı işlemdeki olaylar sırasını korusun diye `created_at` varsayılanı `clock_timestamp()` |
 
 ### Durum akışı
 
@@ -125,7 +126,7 @@ Health, login ve dokümantasyon dışındaki tüm endpoint'ler oturum cookie'si 
 | POST | `/api/contents/:id/unpublish` | Yayındaki içeriği taslağa geri alma |
 | DELETE | `/api/contents/:id` | İçerik silme; aynı transaction'da silen kullanıcıyla bir `deleted` olayı yazılır, geçmiş korunur |
 | GET | `/api/contents/:id/history` | İçeriğin durum geçmişi (en yeni önce) |
-| GET | `/api/activity?clientId=&status=&action=&q=&page=&pageSize=` | Tüm hareketler (silinen içeriklerinki dahil), başlıkta arama, sayfalı. `action`: `created`, `status_changed`, `deleted` |
+| GET | `/api/activity?clientId=&status=&action=&q=&page=&pageSize=` | Tüm hareketler (silinen içeriklerinki dahil), başlıkta arama, sayfalı. `action`: `created`, `status_changed`, `assigned`, `deleted` |
 | GET | `/api/dashboard/summary` | Toplamlar, durum sayıları, geciken içerik sayısı, her durumdaki son içerikler, ilgilenilmesi gereken içerikler |
 
 `sort` değerleri: `-updatedAt` (varsayılan), `dueDate`, `-createdAt`, `title`.
@@ -150,11 +151,12 @@ Testler uygulamayı gerçek haliyle (`fastify.inject`) ve gerçek bir PostgreSQL
 npm test
 ```
 
-9 dosyada 54 test:
+10 dosyada 59 test:
 
 | Dosya | Kapsam |
 |---|---|
 | `assignee.test.ts` | Ekip listesi, atama, yeniden atama ve boşaltma, bilinmeyen kişi, `me`/`none`/kişi filtreleri ve sayıları, kullanıcı silinince atamanın boşalması, şifresiz üyenin giriş yapamaması |
+| `assignment-history.test.ts` | İlk atama, yeniden atama ve atamayı kaldırma kayıtları, ilgisiz güncellemede kayıt olmaması, aynı istekte durum ve sorumlu değişikliğinin iki ayrı olay olması, hareketlerde atama filtresi, kullanıcı silinince adın korunması |
 | `auth.test.ts` | Oturumsuz erişimin reddi, hatalı girişte genel hata mesajı, `httpOnly` cookie, çıkışta oturumun geçersizleşmesi |
 | `clients.test.ts` | Müşteri CRUD, alan hataları, Türkçe kurallarla benzersiz ad ve sıralama, içeriği olan müşterinin silinememesi |
 | `contents.test.ts` | İçerik CRUD, müşteri ilişkisi, validasyon hataları, filtreler, arama, sıralama, sayfalama, gecikme kuralı |

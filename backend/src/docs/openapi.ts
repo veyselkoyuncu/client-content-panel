@@ -159,7 +159,19 @@ const components = {
         id: { type: 'string', format: 'uuid' },
         action: { type: 'string', enum: [...EVENT_ACTIONS] },
         fromStatus: { type: ['string', 'null'], enum: [...CONTENT_STATUSES, null] },
-        toStatus: { type: ['string', 'null'], enum: [...CONTENT_STATUSES, null], description: '`deleted` için boş' },
+        toStatus: {
+          type: ['string', 'null'],
+          enum: [...CONTENT_STATUSES, null],
+          description: '`deleted` ve `assigned` için boş',
+        },
+        fromAssignee: {
+          ...nullable({ type: 'object', properties: { id: { type: ['string', 'null'] }, name: { type: 'string' } } }),
+          description: 'Yalnızca `assigned`: önceki sorumlu (boşsa atanmamıştı). Kullanıcı silinse de ad kalır.',
+        },
+        toAssignee: {
+          ...nullable({ type: 'object', properties: { id: { type: ['string', 'null'] }, name: { type: 'string' } } }),
+          description: 'Yalnızca `assigned`: yeni sorumlu (boşsa atama kaldırıldı).',
+        },
         createdAt: { type: 'string', format: 'date-time' },
         user: nullable({ type: 'object', properties: idRef }),
         content: {

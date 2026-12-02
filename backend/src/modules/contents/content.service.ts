@@ -93,6 +93,9 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
     db.transaction().execute(async (trx) => {
       const contentId = await repository.insert(trx, input);
       await repository.insertEvent(trx, { contentId, action: 'created', fromStatus: null, toStatus: input.status, userId });
+      if (input.assigneeId) {
+        await repository.insertEvent(trx, { contentId, action: 'assigned', toAssigneeId: input.assigneeId, userId });
+      }
       return contentId;
     }),
   );
@@ -102,7 +105,7 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
 export async function updateContent(db: DB, id: string, input: UpdateContentInput, userId: string) {
   await withReferenceCheck(() =>
     db.transaction().execute(async (trx) => {
-      const { status: current, type: currentType } = await lockContent(trx, id);
+      const { status: current, type: currentType, assigneeId: currentAssignee } = await lockContent(trx, id);
       if (current === 'published') {
         throw locked();
       }
@@ -119,6 +122,15 @@ export async function updateContent(db: DB, id: string, input: UpdateContentInpu
       await repository.update(trx, id, clearPlatforms ? { ...input, platforms: [] } : input);
       if (next && next !== current) {
         await repository.insertEvent(trx, { contentId: id, action: 'status_changed', fromStatus: current, toStatus: next, userId });
+      }
+      if (input.assigneeId !== undefined && input.assigneeId !== currentAssignee) {
+        await repository.insertEvent(trx, {
+          contentId: id,
+          action: 'assigned',
+          fromAssigneeId: currentAssignee,
+          toAssigneeId: input.assigneeId,
+          userId,
+        });
       }
     }),
   );
