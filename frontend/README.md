@@ -4,6 +4,8 @@ Müşteri ve içerik takip panelinin web uygulaması. Projenin genel anlatımı 
 
 **Canlı:** https://client-content-panel-frontend.vercel.app
 
+![İçerik panosu](../docs/screenshots/board.png)
+
 **Teknolojiler:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query 5, dnd-kit, lucide-react
 
 ## Lokalde çalıştırma
@@ -54,13 +56,14 @@ Sayfa dosyaları (`app/`) ince tutulur; ekranın kendisi ilgili `features/` klas
 | `/contents` | İçerik panosu ve liste görünümü; filtreler, arama, sürükle-bırak, oluşturma/düzenleme paneli |
 | `/clients`, `/clients/:id` | Müşteri listesi ve müşterinin içerikleri |
 | `/activity` | Tüm hareketler gün gün; başlık araması, müşteri ve durum filtresi, "Atamalar" ve "Silinenler" sekmeleri (silinen içerik bağlantısız gösterilir) |
-| `/help` | Kısa kullanım rehberi |
+| `/help` | Kısa kullanım rehberi ve API dokümantasyonu bağlantısı |
 
 ## API erişimi ve oturum
 
 - Tarayıcı yalnızca aynı origin'deki `/api/*` adresine istek atar; `next.config.ts` bunu `API_URL`'e yönlendirir. Böylece oturum cookie'si first-party olur, tarayıcıda CORS ya da üçüncü taraf cookie sorunu çıkmaz ve API adresi istemci koduna girmez.
 - `proxy.ts` oturum cookie'si olmayan istekleri `/login`'e yönlendirir. Oturumun geçerliliğini API belirler: herhangi bir istekte `401` dönerse kullanıcı girişe gönderilir.
 - Bütün istekler `lib/api.ts` üzerinden geçer. Hatalar `ApiError` (`status`, `code`, `message`, alan bazlı `details`) olarak fırlatılır; formlar API'nin alan hatalarını ilgili alanın altında gösterir.
+- API'ye ulaşılamadığında (ağ hatası ya da yönlendirmenin API'den yanıt alamadığı 5xx) genel bir "beklenmeyen hata" yerine sunucuya ulaşılamadığı söylenir.
 
 ## Veri ve durum yönetimi
 

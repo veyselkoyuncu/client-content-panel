@@ -9,6 +9,8 @@ Ajans hesap yöneticileri için bir takip paneli. Müşteriler kaydedilir; sosya
 | **API dokümantasyonu** | https://client-content-panel-frontend.vercel.app/api/docs (Swagger) |
 | **Demo giriş** | `demo@panel.local` / `demo2026` (giriş ekranındaki "Bilgileri doldur" ile de doldurulabilir) |
 
+![Özet ekranı](docs/screenshots/overview.png)
+
 Bu belge projeyi ve verdiğim kararları anlatır. Kurulum ve teknik ayrıntılar her uygulamanın kendi README'sindedir: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
 
 ---
@@ -33,6 +35,13 @@ Bilinçli olarak dışarıda bıraktıklarım: kayıt ekranı ve rol/yetki yöne
 - **Müşteriler:** liste, arama, müşteri detayında o müşterinin içerikleri ve durum dağılımı.
 - **Hareketler:** bütün durum değişiklikleri, sorumlu değişiklikleri ve silinen içerikler gün gün; içerik başlığıyla arama, müşteriye, yeni duruma, "Atamalar"a ve "Silinenler"e göre filtre.
 - **Nasıl kullanılır?:** panelin içinde tek ekranlık kısa rehber.
+- **API dokümantasyonu:** Zod şemalarından üretilen Swagger sayfası; panelde oturum açıksan istekler oradan denenebilir.
+
+| İçerik panosu | İçerik paneli |
+|---|---|
+| ![İçerik panosu](docs/screenshots/board.png) | ![İçerik düzenleme paneli](docs/screenshots/content-drawer.png) |
+| **Hareketler** | **Mobil** |
+| ![Hareketler](docs/screenshots/activity.png) | <img src="docs/screenshots/mobile-board.png" alt="Mobilde içerik panosu" width="260"> |
 
 ## Mimari
 
@@ -131,7 +140,11 @@ Lokal demo giriş: `demo@panel.local` / `change-me-please`
 Diğerleri:
 
 - **Roller ve yetki:** onaya gönderen ile yayınlayan farklı kişiler olabilir; `in_review → published` geçişi yalnızca onay yetkisi olanlara açılabilir.
-- **Atama ve bildirim:** içeriğe sorumlu kişi atama, teslim tarihi yaklaşınca e-posta ya da uygulama içi bildirim.
+- **Bildirimler:** teslim tarihi yaklaşınca sorumluya e-posta ya da uygulama içi bildirim.
 - **Takvim görünümü:** teslim tarihlerine göre aylık görünüm.
 - **Yorumlar:** onay sürecinde içerik üzerinde not ve düzeltme isteği.
 - **Uçtan uca testler:** kritik akışlar (giriş, içerik oluşturma, durum değiştirme) için Playwright.
+
+## Lisans
+
+[MIT](LICENSE). Kodu inceleyebilir, kendi projende kullanabilir ya da üzerine geliştirebilirsin.
