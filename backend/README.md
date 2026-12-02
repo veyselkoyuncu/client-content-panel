@@ -72,7 +72,7 @@ src/
 | `sessions` | Aktif oturumlar; cookie token'ının yalnızca SHA-256 hash'i saklanır |
 | `clients` | Ajansın çalıştığı markalar; ad Türkçe kurallara göre benzersiz |
 | `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi, bağlantı (`link`, yalnızca http/https), sosyal medya içeriği için platformlar (`platforms`) ve sorumlu kişi (`assignee_id`, kullanıcı silinirse boşalır) içerir |
-| `content_status_events` | Her durum değişikliği: önceki ve yeni durum, değiştiren kullanıcı, zaman |
+| `content_status_events` | Hareket geçmişi: oluşturma, durum değişikliği ve silme (`action`), önceki ve yeni durum, yapan kullanıcı, zaman. İçeriğin başlığı ve müşterisi olay anında kopyalanır; içerik silinse de kayıt kalır (`content_id` boşalır) |
 
 İçerik `type`: `social_post`, `blog_post`, `web_page`, `other`
 İçerik `status`: `draft`, `in_review`, `published`
@@ -89,6 +89,7 @@ Migration'lar `src/db/migrations` altında sıralıdır ve `docker compose up` s
 | `003_content_status_events` | Durum geçmişi tablosu; mevcut içerikler için geçmiş kayıtları geriye dönük üretilir |
 | `004_content_platforms` | Sosyal medya içeriğine platform listesi; izin verilen değerler ve "yalnızca sosyal medya" kuralı veritabanında da kısıtlı |
 | `005_content_assignee` | İçeriğe isteğe bağlı sorumlu; şifresiz ekip üyelerine izin vermek için `password_hash` boş olabilir |
+| `006_event_snapshot` | Geçmiş içerikten bağımsız: `action` kolonu, başlık ve müşteri kopyası, silmede `CASCADE` yerine `SET NULL`; mevcut kayıtlar doldurulur |
 
 ### Durum akışı
 
@@ -120,9 +121,9 @@ Health ve login dışındaki tüm endpoint'ler oturum cookie'si gerektirir.
 | PATCH | `/api/contents/:id` | İçerik güncelleme |
 | PATCH | `/api/contents/:id/status` | Yalnızca durum güncelleme (izin verilen geçişler) |
 | POST | `/api/contents/:id/unpublish` | Yayındaki içeriği taslağa geri alma |
-| DELETE | `/api/contents/:id` | İçerik silme |
+| DELETE | `/api/contents/:id` | İçerik silme; aynı transaction'da silen kullanıcıyla bir `deleted` olayı yazılır, geçmiş korunur |
 | GET | `/api/contents/:id/history` | İçeriğin durum geçmişi (en yeni önce) |
-| GET | `/api/activity?clientId=&status=&q=&page=&pageSize=` | Tüm durum değişiklikleri, başlıkta arama, sayfalı |
+| GET | `/api/activity?clientId=&status=&action=&q=&page=&pageSize=` | Tüm hareketler (silinen içeriklerinki dahil), başlıkta arama, sayfalı. `action`: `created`, `status_changed`, `deleted` |
 | GET | `/api/dashboard/summary` | Toplamlar, durum sayıları, geciken içerik sayısı, her durumdaki son içerikler, ilgilenilmesi gereken içerikler |
 
 `sort` değerleri: `-updatedAt` (varsayılan), `dueDate`, `-createdAt`, `title`.
@@ -147,7 +148,7 @@ Testler uygulamayı gerçek haliyle (`fastify.inject`) ve gerçek bir PostgreSQL
 npm test
 ```
 
-7 dosyada 45 test:
+8 dosyada 51 test:
 
 | Dosya | Kapsam |
 |---|---|
@@ -156,6 +157,7 @@ npm test
 | `clients.test.ts` | Müşteri CRUD, alan hataları, Türkçe kurallarla benzersiz ad ve sıralama, içeriği olan müşterinin silinememesi |
 | `contents.test.ts` | İçerik CRUD, müşteri ilişkisi, validasyon hataları, filtreler, arama, sıralama, sayfalama, gecikme kuralı |
 | `platforms.test.ts` | Platform listesinin tekilleştirilmesi, geçersiz platform, yalnızca sosyal medyada izin, tür değişince temizlenmesi, platform filtresi, veritabanı kısıtı |
+| `deletion-log.test.ts` | Silmeden sonra geçmişin ve silme kaydının kalması, silen kişi, silinenler filtresi, müşteri ve başlık filtreleri, canlı içerikte güncel başlık, müşteri silinince adın korunması, yayındaki içeriğin silinememesi, veritabanı kısıtı |
 | `dashboard.test.ts` | Özet sayıları ve ilgilenilmesi gereken içerikler |
 | `status-workflow.test.ts` | İzin verilen ve reddedilen geçişler, yayındaki içeriğin kilidi, yayından kaldırma, geçmiş kayıtları, hareketlerde Türkçe arama |
 

@@ -47,7 +47,7 @@ export const contentRoutes: FastifyPluginAsync = async (app) => {
 
   app.delete('/contents/:id', async (request, reply) => {
     const id = parseIdParam(request.params, NOT_FOUND);
-    await contentService.deleteContent(app.db, id);
+    await contentService.deleteContent(app.db, id, request.user!.id);
     return reply.status(204).send();
   });
 };

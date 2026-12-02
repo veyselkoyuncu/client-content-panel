@@ -7,10 +7,12 @@ import type { ActivityQuery } from './history.schemas.js';
 function toEventResponse(row: repository.EventRow) {
   return {
     id: row.id,
+    action: row.action,
     fromStatus: row.fromStatus,
     toStatus: row.toStatus,
     createdAt: row.createdAt,
     user: row.userId && row.userName ? { id: row.userId, name: row.userName } : null,
+    // `id` and `status` are null once the content has been deleted.
     content: { id: row.contentId, title: row.contentTitle, status: row.contentStatus },
     client: { id: row.clientId, name: row.clientName },
   };

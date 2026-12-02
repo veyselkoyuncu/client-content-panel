@@ -35,7 +35,7 @@ export function DeleteContentDialog({ content, onClose, onDeleted }: DeleteConte
       }
     >
       <p>
-        <strong className="text-ink">{content?.title}</strong> kalıcı olarak silinecek. Bu işlem geri alınamaz.
+        <strong className="text-ink">{content?.title}</strong> kalıcı olarak silinecek. Bu işlem geri alınamaz; geçmişi ve silinme kaydı Hareketler sayfasında kalır.
       </p>
       {remove.isError && <p className="mt-3 font-semibold text-danger">{remove.error.message}</p>}
     </Dialog>

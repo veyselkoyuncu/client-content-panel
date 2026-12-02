@@ -67,12 +67,16 @@ export function useContent(id: string | undefined) {
   });
 }
 
-function invalidateRelated(queryClient: QueryClient) {
+/** `deletedId` skips the queries of a content that no longer exists. */
+function invalidateRelated(queryClient: QueryClient, deletedId?: string) {
+  const predicate = deletedId
+    ? ({ queryKey }: { queryKey: readonly unknown[] }) => !queryKey.includes(deletedId)
+    : undefined;
   return Promise.all([
-    queryClient.invalidateQueries({ queryKey: contentKeys.all }),
+    queryClient.invalidateQueries({ queryKey: contentKeys.all, predicate }),
     queryClient.invalidateQueries({ queryKey: clientKeys.all }),
     queryClient.invalidateQueries({ queryKey: dashboardKeys.summary }),
-    queryClient.invalidateQueries({ queryKey: activityKeys.all }),
+    queryClient.invalidateQueries({ queryKey: activityKeys.all, predicate }),
   ]);
 }
 
@@ -143,9 +147,10 @@ export function useDeleteContent() {
   const notify = useToast();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/contents/${id}`),
-    onSuccess: () => {
+    onSuccess: (_result, id) => {
       notify("İçerik silindi.", "danger");
-      return invalidateRelated(queryClient);
+      // The open panel still observes the deleted content; refetching it would only return 404.
+      return invalidateRelated(queryClient, id);
     },
   });
 }

@@ -88,6 +88,8 @@ async function main() {
   const db = createDatabase(env.DATABASE_URL);
 
   await db.transaction().execute(async (trx) => {
+    // History survives content deletion, so it has to be cleared on its own.
+    await trx.deleteFrom('contentStatusEvents').execute();
     await trx.deleteFrom('contents').execute();
     await trx.deleteFrom('clients').execute();
     await trx.deleteFrom('sessions').execute();
@@ -141,13 +143,19 @@ async function main() {
       .execute();
 
     await sql`
-      INSERT INTO content_status_events (content_id, from_status, to_status, user_id, created_at)
-      SELECT id, NULL, 'draft', ${admin.id}::uuid, created_at FROM contents
-      UNION ALL
-      SELECT id, 'draft', 'in_review', ${admin.id}::uuid, created_at + (updated_at - created_at) / 2
-        FROM contents WHERE status IN ('in_review', 'published')
-      UNION ALL
-      SELECT id, 'in_review', 'published', ${admin.id}::uuid, updated_at FROM contents WHERE status = 'published'
+      INSERT INTO content_status_events
+        (content_id, action, from_status, to_status, user_id, created_at, content_title, client_id, client_name)
+      SELECT e.content_id, e.action, e.from_status, e.to_status, ${admin.id}::uuid, e.created_at, c.title, cl.id, cl.name
+      FROM (
+        SELECT id AS content_id, 'created' AS action, NULL AS from_status, 'draft' AS to_status, created_at FROM contents
+        UNION ALL
+        SELECT id, 'status_changed', 'draft', 'in_review', created_at + (updated_at - created_at) / 2
+          FROM contents WHERE status IN ('in_review', 'published')
+        UNION ALL
+        SELECT id, 'status_changed', 'in_review', 'published', updated_at FROM contents WHERE status = 'published'
+      ) e
+      JOIN contents c ON c.id = e.content_id
+      JOIN clients cl ON cl.id = c.client_id
     `.execute(trx);
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { History } from "lucide-react";
+import { History, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback } from "react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -46,18 +46,38 @@ export function ActivityView() {
   const url = useUrlState();
   const clientId = url.get("clientId");
   const statusParam = url.get("status");
-  const status = CONTENT_STATUSES.includes(statusParam as ContentStatus) ? (statusParam as ContentStatus) : undefined;
+  const deletedOnly = url.get("action") === "deleted";
+  const status =
+    !deletedOnly && CONTENT_STATUSES.includes(statusParam as ContentStatus) ? (statusParam as ContentStatus) : undefined;
   const q = url.get("q");
   const page = Math.max(1, Number(url.get("page")) || 1);
   const setQuery = useCallback((value?: string) => url.set({ q: value, page: null }), [url]);
 
   const clients = useClients();
-  const activity = useActivity({ clientId, status, q, page, pageSize: PAGE_SIZE });
+  const activity = useActivity({
+    clientId,
+    status,
+    action: deletedOnly ? "deleted" : undefined,
+    q,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+
+  const tabs: Array<{ key: string; label: string; active: boolean; select: Record<string, string | null> }> = [
+    { key: "all", label: "Tümü", active: !status && !deletedOnly, select: { status: null, action: null } },
+    ...CONTENT_STATUSES.map((value) => ({
+      key: value,
+      label: `${STATUS_LABELS[value]} durumuna`,
+      active: status === value,
+      select: { status: value, action: null },
+    })),
+    { key: "deleted", label: "Silinenler", active: deletedOnly, select: { status: null, action: "deleted" } },
+  ];
 
   return (
     <>
       <PageHeader
-        eyebrow={activity.data ? `${activity.data.meta.total} durum değişikliği` : " "}
+        eyebrow={activity.data ? `${activity.data.meta.total} hareket` : " "}
         title="Hareketler"
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2.5">
@@ -79,21 +99,24 @@ export function ActivityView() {
         }
       />
 
-      <div role="tablist" aria-label="Yeni durum" className="flex gap-1 overflow-x-auto rounded-full bg-sunken p-1 sm:w-fit">
-        {[undefined, ...CONTENT_STATUSES].map((value) => (
+      <div role="tablist" aria-label="Hareket türü" className="flex gap-1 overflow-x-auto rounded-full bg-sunken p-1 sm:w-fit">
+        {tabs.map((tab) => (
           <button
-            key={value ?? "all"}
+            key={tab.key}
             type="button"
             role="tab"
-            aria-selected={status === value}
-            onClick={() => url.set({ status: value ?? null, page: null })}
+            aria-selected={tab.active}
+            onClick={() => url.set({ ...tab.select, page: null })}
             className={cn(
               "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold",
-              status === value ? "bg-surface text-ink shadow-sm" : "text-muted",
+              tab.active ? "bg-surface text-ink shadow-sm" : "text-muted",
             )}
           >
-            {value && <StatusDot status={value} className="size-2" />}
-            {value ? `${STATUS_LABELS[value]} durumuna` : "Tümü"}
+            {CONTENT_STATUSES.includes(tab.key as ContentStatus) && (
+              <StatusDot status={tab.key as ContentStatus} className="size-2" />
+            )}
+            {tab.key === "deleted" && <Trash2 aria-hidden className="size-3.5" />}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -112,7 +135,7 @@ export function ActivityView() {
             icon={<History className="size-5" />}
             title="Hareket bulunamadı"
             description={
-              q ? `"${q}" başlığıyla eşleşen bir durum değişikliği yok.` : "Bu filtrelere uygun bir durum değişikliği yok."
+              q ? `"${q}" başlığıyla eşleşen bir hareket yok.` : "Bu filtrelere uygun bir hareket yok."
             }
           />
         ) : (
@@ -126,12 +149,18 @@ export function ActivityView() {
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <Avatar name={event.client.name} size={34} />
                         <div className="min-w-0">
-                          <Link
-                            href={`/contents?edit=${event.content.id}`}
-                            className="block truncate text-sm font-bold hover:underline"
-                          >
-                            {event.content.title}
-                          </Link>
+                          {event.content.id ? (
+                            <Link
+                              href={`/contents?edit=${event.content.id}`}
+                              className="block truncate text-sm font-bold hover:underline"
+                            >
+                              {event.content.title}
+                            </Link>
+                          ) : (
+                            <p className="truncate text-sm font-bold text-ink-soft" title="Bu içerik silindi">
+                              {event.content.title}
+                            </p>
+                          )}
                           <p className="truncate text-xs text-muted">
                             {event.client.name} · {actorName(event)} ·{" "}
                             <time dateTime={event.createdAt} title={formatDateTime(event.createdAt)}>
