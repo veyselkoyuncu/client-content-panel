@@ -84,6 +84,7 @@ Kurallar API'de uygulanır; arayüz yalnızca izin verilen seçenekleri sunar (`
 - Renkler, köşe yarıçapları ve yazı tipi `app/globals.css` içinde `@theme` altında token olarak tanımlıdır; bileşenler ham renk değeri kullanmaz.
 - Durum renkleri: Taslak nötr, Onayda kehribar, Yayında yeşil. Durum hiçbir yerde yalnızca renkle anlatılmaz; etiket her zaman görünür.
 - İçerik türleri renkli rozetlerle (sosyal medya, blog, web sayfası, diğer) ayrılır.
+- Sosyal medya içeriğinin platformları kartta ve listede kısa etiketlerle (IG, in, TT, X, FB, YT) gösterilir; tam adlar ekran okuyucuya ve ipucuna verilir.
 - Her veri görünümünün yükleniyor (iskelet), boş ve hata (tekrar dene) hali vardır. İşlemlerin sonucu türüne göre renklenen bildirimlerle gösterilir.
 
 ## Erişilebilirlik ve responsive

@@ -9,6 +9,7 @@ import {
   Link2,
   Lock,
   type LucideIcon,
+  Share2,
   Smartphone,
   Undo2,
   Users,
@@ -140,6 +141,10 @@ export function HelpView() {
             <Tip icon={Lock} title="Yayındaki içerik kilitlidir">
               Yayındaki içerik salt okunur açılır. Değiştirmek için önce yayından kaldır; içerik taslağa döner.
             </Tip>
+            <Tip icon={Share2} title="Platformlar tek onayla yayınlanır">
+              Sosyal medya içeriğinde birden fazla platform seçilebilir; onay ve yayın durumu hepsi için ortaktır.
+              Platformlar ayrı ayrı onaylanacaksa her biri için ayrı içerik aç.
+            </Tip>
             <Tip icon={History} title="Her değişiklik kaydedilir">
               Durum değişiklikleri, yapan kişi ve zamanıyla birlikte içeriğin geçmişine yazılır.
             </Tip>
@@ -160,7 +165,7 @@ export function HelpView() {
               </span>
             </Tip>
             <Tip icon={Link2} title="Filtreler paylaşılabilir">
-              Arama, müşteri, tür ve durum filtreleri adres çubuğunda tutulur. Bağlantıyı paylaşan kişi aynı görünümü
+              Arama, müşteri, tür, platform ve durum filtreleri adres çubuğunda tutulur. Bağlantıyı paylaşan kişi aynı görünümü
               görür.
             </Tip>
             <Tip icon={Smartphone} title="Mobilde">

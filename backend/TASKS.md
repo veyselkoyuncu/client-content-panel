@@ -32,6 +32,17 @@
 - [x] Tests for transitions, locking, unpublish and history
 - [x] Activity search by content title (`q`, Turkish-aware) with a test
 
+## Iteration 4: platform, assignee, deletion log, API docs
+- [x] `004_content_platforms` migration: `platforms` array for social posts (instagram, linkedin, tiktok, x, facebook, youtube), only allowed values, no duplicates, `?platform=` filter, cleared when the type changes. One approval covers all platforms of a content
+- [ ] `005_content_assignee` migration: `assignee_id` referencing users (set null on delete), `?assignee=me|<id>` filter
+- [ ] `GET /api/users` for the assignee picker; seed team members who can be assigned but cannot sign in
+- [ ] `006_event_snapshot` migration: history keeps the content title and client, survives content deletion (`set null` instead of `cascade`), `action` column (`created`, `status_changed`, `deleted`)
+- [ ] Deleting a content writes a `deleted` event with the acting user in the same transaction
+- [ ] OpenAPI document generated from the Zod schemas, Swagger UI at `/api/docs`, cookie auth and error format documented
+- [ ] Tests for platform, assignee, deletion history and the OpenAPI document
+- [ ] Assignee changes recorded in the history (`assigned` action with the previous and new assignee)
+- [ ] MIT license
+
 ## Release
 - [ ] Refresh demo data before release
 - [ ] CORS origin for the deployed frontend

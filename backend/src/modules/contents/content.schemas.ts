@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { optionalText, optionalUrl, searchQuery } from '../../shared/schemas.js';
-import { CONTENT_STATUSES, CONTENT_TYPES } from './content.constants.js';
+import { CONTENT_PLATFORMS, CONTENT_STATUSES, CONTENT_TYPES, type ContentPlatform } from './content.constants.js';
 
 const clientId = z.uuid({ error: 'Müşteri seçin.' });
 
@@ -12,6 +12,15 @@ const title = z
 
 const type = z.enum(CONTENT_TYPES, { error: 'Geçerli bir içerik türü seçin.' });
 const status = z.enum(CONTENT_STATUSES, { error: 'Geçerli bir durum seçin.' });
+const platform = z.enum(CONTENT_PLATFORMS, { error: 'Geçerli bir platform seçin.' });
+
+const isPlatform = (value: string): value is ContentPlatform => (CONTENT_PLATFORMS as readonly string[]).includes(value);
+
+// Errors stay on the `platforms` field, and the list is stored without duplicates in a fixed order.
+const platforms = z
+  .array(z.string(), { error: 'Platformlar liste olarak gönderilmelidir.' })
+  .refine((values) => values.every(isPlatform), { error: 'Geçerli platformlar seçin.' })
+  .transform((values) => CONTENT_PLATFORMS.filter((value) => values.includes(value)));
 
 const dueDate = z.iso
   .date({ error: 'Geçerli bir tarih girin (YYYY-AA-GG).' })
@@ -22,6 +31,7 @@ export const createContentSchema = z.object({
   clientId,
   title,
   type,
+  platforms: platforms.default([]),
   status: status.default('draft'),
   body: optionalText(10000),
   link: optionalUrl(2048),
@@ -29,7 +39,7 @@ export const createContentSchema = z.object({
 });
 
 export const updateContentSchema = z
-  .object({ clientId, title, type, status, body: optionalText(10000), link: optionalUrl(2048), dueDate })
+  .object({ clientId, title, type, platforms, status, body: optionalText(10000), link: optionalUrl(2048), dueDate })
   .partial();
 
 export const updateStatusSchema = z.object({ status });
@@ -40,6 +50,7 @@ export const listContentsQuerySchema = z.object({
   status: status.optional(),
   clientId: z.uuid({ error: 'Geçersiz müşteri.' }).optional(),
   type: type.optional(),
+  platform: platform.optional(),
   q: searchQuery,
   sort: z.enum(CONTENT_SORTS, { error: 'Geçersiz sıralama.' }).default('-updatedAt'),
   page: z.coerce.number({ error: 'Geçersiz sayfa.' }).int().min(1, { error: 'Geçersiz sayfa.' }).optional(),

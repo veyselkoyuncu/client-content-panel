@@ -23,18 +23,20 @@ export function TypeIcon({ type, className }: { type: ContentType; className?: s
   return <Icon aria-hidden className={cn("size-4 shrink-0", className)} />;
 }
 
-export function TypeBadge({ type, className }: { type: ContentType; className?: string }) {
+/** `compact` shows only the icon, for tight columns where platform tags sit next to the badge. */
+export function TypeBadge({ type, compact, className }: { type: ContentType; compact?: boolean; className?: string }) {
   return (
     <span
       title={TYPE_LABELS[type]}
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full text-xs font-bold whitespace-nowrap",
+        compact ? "w-6 justify-center" : "px-2.5",
         BADGE_STYLES[type],
         className,
       )}
     >
       <TypeIcon type={type} className="size-3.5" />
-      {SHORT_LABELS[type]}
+      {compact ? <span className="sr-only">{SHORT_LABELS[type]}</span> : SHORT_LABELS[type]}
     </span>
   );
 }

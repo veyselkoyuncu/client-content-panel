@@ -71,11 +71,12 @@ src/
 | `users` | Panele giriş yapan hesap yöneticileri |
 | `sessions` | Aktif oturumlar; cookie token'ının yalnızca SHA-256 hash'i saklanır |
 | `clients` | Ajansın çalıştığı markalar; ad Türkçe kurallara göre benzersiz |
-| `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi ve bağlantı (`link`, yalnızca http/https) içerir |
+| `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi, bağlantı (`link`, yalnızca http/https) ve sosyal medya içeriği için platformlar (`platforms`) içerir |
 | `content_status_events` | Her durum değişikliği: önceki ve yeni durum, değiştiren kullanıcı, zaman |
 
 İçerik `type`: `social_post`, `blog_post`, `web_page`, `other`
 İçerik `status`: `draft`, `in_review`, `published`
+İçerik `platforms`: `instagram`, `linkedin`, `tiktok`, `x`, `facebook`, `youtube` (birden fazla seçilebilir, yalnızca `social_post` için)
 
 İçeriği olan bir müşteri silinemez (`409`); içerikler sessizce kaybolmaz.
 
@@ -86,6 +87,7 @@ Migration'lar `src/db/migrations` altında sıralıdır ve `docker compose up` s
 | `001_initial_schema` | Kullanıcı, oturum, müşteri ve içerik tabloları, kısıtlar, index'ler |
 | `002_content_link` | İçeriğe isteğe bağlı bağlantı alanı |
 | `003_content_status_events` | Durum geçmişi tablosu; mevcut içerikler için geçmiş kayıtları geriye dönük üretilir |
+| `004_content_platforms` | Sosyal medya içeriğine platform listesi; izin verilen değerler ve "yalnızca sosyal medya" kuralı veritabanında da kısıtlı |
 
 ### Durum akışı
 
@@ -110,7 +112,7 @@ Health ve login dışındaki tüm endpoint'ler oturum cookie'si gerektirir.
 | GET | `/api/clients/:id` | İçerik sayılarıyla müşteri detayı |
 | PATCH | `/api/clients/:id` | Müşteri güncelleme |
 | DELETE | `/api/clients/:id` | İçeriği olmayan müşteriyi silme |
-| GET | `/api/contents?status=&clientId=&type=&q=&sort=&page=&pageSize=` | Müşteri bilgisiyle içerikler; `meta.total` filtrelenmiş toplamı, `meta.statusCounts` diğer filtrelere göre durum sayılarını verir. `page` verilirse sonuç sayfalanır (`pageSize` varsayılan 20, en fazla 100) |
+| GET | `/api/contents?status=&clientId=&type=&platform=&q=&sort=&page=&pageSize=` | Müşteri bilgisiyle içerikler; `meta.total` filtrelenmiş toplamı, `meta.statusCounts` diğer filtrelere göre durum sayılarını verir. `page` verilirse sonuç sayfalanır (`pageSize` varsayılan 20, en fazla 100) |
 | POST | `/api/contents` | İçerik oluşturma (durum verilmezse `draft`) |
 | GET | `/api/contents/:id` | İçerik detayı |
 | PATCH | `/api/contents/:id` | İçerik güncelleme |
@@ -143,13 +145,14 @@ Testler uygulamayı gerçek haliyle (`fastify.inject`) ve gerçek bir PostgreSQL
 npm test
 ```
 
-5 dosyada 33 test:
+6 dosyada 39 test:
 
 | Dosya | Kapsam |
 |---|---|
 | `auth.test.ts` | Oturumsuz erişimin reddi, hatalı girişte genel hata mesajı, `httpOnly` cookie, çıkışta oturumun geçersizleşmesi |
 | `clients.test.ts` | Müşteri CRUD, alan hataları, Türkçe kurallarla benzersiz ad ve sıralama, içeriği olan müşterinin silinememesi |
 | `contents.test.ts` | İçerik CRUD, müşteri ilişkisi, validasyon hataları, filtreler, arama, sıralama, sayfalama, gecikme kuralı |
+| `platforms.test.ts` | Platform listesinin tekilleştirilmesi, geçersiz platform, yalnızca sosyal medyada izin, tür değişince temizlenmesi, platform filtresi, veritabanı kısıtı |
 | `dashboard.test.ts` | Özet sayıları ve ilgilenilmesi gereken içerikler |
 | `status-workflow.test.ts` | İzin verilen ve reddedilen geçişler, yayındaki içeriğin kilidi, yayından kaldırma, geçmiş kayıtları, hareketlerde Türkçe arama |
 

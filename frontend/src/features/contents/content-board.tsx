@@ -23,6 +23,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusDot } from "@/components/ui/status-badge";
 import { useToast } from "@/components/ui/toast";
+import { PlatformTags } from "@/components/ui/platform-tags";
 import { TypeBadge } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { formatDueDate } from "@/lib/format";
@@ -77,6 +78,7 @@ function CardView({
       >
         {content.title}
       </button>
+      <PlatformTags platforms={content.platforms} className="mt-2" />
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold">
           <Avatar name={content.client.name} size={22} />

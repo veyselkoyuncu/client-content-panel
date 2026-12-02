@@ -11,7 +11,16 @@ import { TypeIcon } from "@/components/ui/type-icon";
 import { useClients } from "@/features/clients/api";
 import { ApiError, mergeErrors } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { CONTENT_STATUSES, CONTENT_TYPES, type ContentStatus, STATUS_LABELS, TYPE_LABELS } from "@/lib/labels";
+import {
+  CONTENT_PLATFORMS,
+  CONTENT_STATUSES,
+  CONTENT_TYPES,
+  type ContentStatus,
+  PLATFORM_LABELS,
+  PLATFORM_TYPE,
+  STATUS_LABELS,
+  TYPE_LABELS,
+} from "@/lib/labels";
 import { ALLOWED_TRANSITIONS, INITIAL_STATUSES, isLocked } from "@/lib/transitions";
 import { type ContentInput, useContent, useSaveContent, useUnpublishContent } from "./api";
 import { ContentHistory } from "./content-history";
@@ -63,6 +72,7 @@ function ContentFormBody({ initial, contentId, readOnly, onSaved, onSavingChange
     save.mutate(
       {
         ...values,
+        platforms: values.type === PLATFORM_TYPE ? values.platforms : [],
         title: values.title.trim(),
         body: values.body?.trim() || null,
         link: values.link?.trim() || null,
@@ -128,6 +138,38 @@ function ContentFormBody({ initial, contentId, readOnly, onSaved, onSavingChange
         </div>
         {errors.type && <p className="text-xs font-semibold text-danger">{errors.type}</p>}
       </fieldset>
+      {values.type === PLATFORM_TYPE && (
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-[13px] font-bold text-ink-soft">Platformlar</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {CONTENT_PLATFORMS.map((platform) => {
+              const selected = values.platforms.includes(platform);
+              return (
+                <button
+                  key={platform}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    update(
+                      "platforms",
+                      selected ? values.platforms.filter((p) => p !== platform) : [...values.platforms, platform],
+                    )
+                  }
+                  className={segment(selected)}
+                >
+                  {PLATFORM_LABELS[platform]}
+                </button>
+              );
+            })}
+          </div>
+          {!readOnly && (
+            <p className="text-xs text-muted">
+              Seçilen tüm platformlar tek onayla yayına çıkar. Ayrı onay gerekiyorsa her platform için ayrı içerik açın.
+            </p>
+          )}
+          {errors.platforms && <p className="text-xs font-semibold text-danger">{errors.platforms}</p>}
+        </fieldset>
+      )}
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-[13px] font-bold text-ink-soft">Durum</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -207,6 +249,7 @@ export function ContentFormDrawer({ open, contentId, defaults, onClose, onDelete
         clientId: existing.data.client.id,
         title: existing.data.title,
         type: existing.data.type,
+        platforms: existing.data.platforms,
         status: existing.data.status,
         dueDate: existing.data.dueDate,
         body: existing.data.body ?? null,
@@ -216,6 +259,7 @@ export function ContentFormDrawer({ open, contentId, defaults, onClose, onDelete
         clientId: defaults?.clientId ?? "",
         title: "",
         type: "social_post",
+        platforms: [],
         status: defaultStatus,
         dueDate: null,
         body: null,

@@ -1,9 +1,10 @@
-import type { ContentStatus, ContentType } from "@/lib/labels";
+import type { ContentPlatform, ContentStatus, ContentType } from "@/lib/labels";
 
 export interface Content {
   id: string;
   title: string;
   type: ContentType;
+  platforms: ContentPlatform[];
   status: ContentStatus;
   dueDate: string | null;
   isOverdue: boolean;

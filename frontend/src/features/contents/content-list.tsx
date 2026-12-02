@@ -1,5 +1,6 @@
 import { Avatar } from "@/components/ui/avatar";
 import { OverdueBadge, StatusBadge } from "@/components/ui/status-badge";
+import { PlatformTags } from "@/components/ui/platform-tags";
 import { TypeBadge, TypeIconBox } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
 import { formatDueDate } from "@/lib/format";
@@ -73,11 +74,13 @@ export function ContentList({ contents, onEdit, onDelete }: ListProps) {
             <Avatar name={content.client.name} size={22} />
             <span className="truncate">{content.client.name}</span>
           </span>
-          <span className="hidden md:block">
-            <TypeBadge type={content.type} />
+          <span className="hidden min-w-0 items-center gap-1.5 md:flex">
+            <TypeBadge type={content.type} compact={content.platforms.length > 0} />
+            <PlatformTags platforms={content.platforms} />
           </span>
-          <span className="flex flex-wrap gap-1.5 max-md:col-span-2 max-md:pl-12">
+          <span className="flex flex-wrap items-center gap-1.5 max-md:col-span-2 max-md:pl-12">
             <TypeBadge type={content.type} className="md:hidden" />
+            <PlatformTags platforms={content.platforms} className="md:hidden" />
             <StatusBadge status={content.status} />
             {content.isOverdue && <span className="md:hidden"><OverdueBadge /></span>}
           </span>
