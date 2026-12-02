@@ -170,7 +170,8 @@ export function HelpView() {
             </Tip>
             <Tip icon={UserCheck} title="Sorumlu ata">
               Her içeriğe bir sorumlu seçilebilir; kartta yuvarlak avatarla görünür. &quot;Sorumlu&quot; filtresindeki
-              &quot;Bana atananlar&quot; seçeneği yalnızca senin işlerini gösterir.
+              &quot;Bana atananlar&quot; seçeneği yalnızca senin işlerini gösterir. Sorumlu değişiklikleri geçmişe ve
+              Hareketler sayfasının &quot;Atamalar&quot; sekmesine yazılır.
             </Tip>
             <Tip icon={Link2} title="Filtreler paylaşılabilir">
               Arama, müşteri, tür, platform, sorumlu ve durum filtreleri adres çubuğunda tutulur. Bağlantıyı paylaşan kişi aynı görünümü

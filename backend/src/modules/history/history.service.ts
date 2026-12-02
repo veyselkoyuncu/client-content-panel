@@ -4,12 +4,18 @@ import * as contentRepository from '../contents/content.repository.js';
 import * as repository from './history.repository.js';
 import type { ActivityQuery } from './history.schemas.js';
 
+/** A removed user keeps the copied name but loses the id. */
+const person = (id: string | null, name: string | null) => (name ? { id, name } : null);
+
 function toEventResponse(row: repository.EventRow) {
   return {
     id: row.id,
     action: row.action,
     fromStatus: row.fromStatus,
     toStatus: row.toStatus,
+    // Only on `assigned` events; null on either side means unassigned.
+    fromAssignee: person(row.fromAssigneeId, row.fromAssigneeName),
+    toAssignee: person(row.toAssigneeId, row.toAssigneeName),
     createdAt: row.createdAt,
     user: row.userId && row.userName ? { id: row.userId, name: row.userName } : null,
     // `id` and `status` are null once the content has been deleted.

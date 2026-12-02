@@ -2,14 +2,20 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DataResponse } from "@/lib/api";
 import type { ContentStatus } from "@/lib/labels";
 
-export type EventAction = "created" | "status_changed" | "deleted";
+export type EventAction = "created" | "status_changed" | "deleted" | "assigned";
+
+/** `id` is null when the user has since been removed; the name is kept. */
+export type EventPerson = { id: string | null; name: string } | null;
 
 export interface StatusEvent {
   id: string;
   action: EventAction;
   fromStatus: ContentStatus | null;
-  /** Null for `deleted` events. */
+  /** Null for `deleted` and `assigned` events. */
   toStatus: ContentStatus | null;
+  /** Only on `assigned` events; null on either side means unassigned. */
+  fromAssignee: EventPerson;
+  toAssignee: EventPerson;
   createdAt: string;
   user: { id: string; name: string } | null;
   /** `id` and `status` are null once the content has been deleted; the title is kept. */
