@@ -1,13 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { z } from 'zod';
 import { parseInput } from '../../shared/validation.js';
 import { requireAuth, SESSION_COOKIE } from './auth.guard.js';
+import { loginSchema } from './auth.schemas.js';
 import * as authService from './auth.service.js';
-
-const loginSchema = z.object({
-  email: z.email({ error: 'Geçerli bir e-posta adresi girin.' }).trim(),
-  password: z.string({ error: 'Şifre zorunludur.' }).min(1, { error: 'Şifre zorunludur.' }),
-});
 
 export const authRoutes: FastifyPluginAsync<{ secureCookies: boolean }> = async (app, { secureCookies }) => {
   const cookieOptions = {

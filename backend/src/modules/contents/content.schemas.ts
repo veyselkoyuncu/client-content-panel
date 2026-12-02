@@ -18,7 +18,7 @@ const isPlatform = (value: string): value is ContentPlatform => (CONTENT_PLATFOR
 
 // Errors stay on the `platforms` field, and the list is stored without duplicates in a fixed order.
 const platforms = z
-  .array(z.string(), { error: 'Platformlar liste olarak gönderilmelidir.' })
+  .array(z.string().meta({ enum: [...CONTENT_PLATFORMS] }), { error: 'Platformlar liste olarak gönderilmelidir.' })
   .refine((values) => values.every(isPlatform), { error: 'Geçerli platformlar seçin.' })
   .transform((values) => CONTENT_PLATFORMS.filter((value) => values.includes(value)));
 

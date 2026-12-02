@@ -49,6 +49,7 @@ src/
 
 - Routes never query the database directly; services hold the rules, repositories hold the queries.
 - Request input is validated with Zod through `parseInput`; failures become `400 VALIDATION_ERROR` with field details.
+- Every route is described in `src/docs/openapi.ts` (request schemas come from the Zod schemas, responses are written there). A test fails when a route is added or removed without updating it.
 - Errors are thrown as `AppError` (`notFound`, `conflict`, `validationError`, `unauthorized`) and rendered by the central error handler.
 - Response shape: `{ data }` for success, `{ data, meta }` for lists, `{ error: { code, message, details? } }` for errors.
 - JSON uses camelCase; the database uses snake_case (Kysely `CamelCasePlugin`).
