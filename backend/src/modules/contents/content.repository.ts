@@ -12,6 +12,7 @@ function filterBy(eb: ExpressionBuilder<Database, 'contents'>, filters: Filters)
   if (filters.status) conditions.push(eb('contents.status', '=', filters.status));
   if (filters.clientId) conditions.push(eb('contents.clientId', '=', filters.clientId));
   if (filters.type) conditions.push(eb('contents.type', '=', filters.type));
+  if (filters.platform) conditions.push(sql<SqlBool>`contents.platforms @> ARRAY[${filters.platform}]::text[]`);
   if (filters.q) conditions.push(containsText('contents.title', filters.q));
   return eb.and(conditions);
 }
@@ -24,6 +25,7 @@ export function selectContents(db: DB) {
       'contents.id',
       'contents.title',
       'contents.type',
+      'contents.platforms',
       'contents.status',
       'contents.dueDate',
       'contents.link',
@@ -94,9 +96,8 @@ export async function remove(db: DB, id: string) {
   return result.numDeletedRows > 0n;
 }
 
-export async function findStatusForUpdate(db: DB, id: string) {
-  const row = await db.selectFrom('contents').select('status').where('id', '=', id).forUpdate().executeTakeFirst();
-  return row?.status;
+export function findForUpdate(db: DB, id: string) {
+  return db.selectFrom('contents').select(['status', 'type']).where('id', '=', id).forUpdate().executeTakeFirst();
 }
 
 export async function insertStatusEvent(

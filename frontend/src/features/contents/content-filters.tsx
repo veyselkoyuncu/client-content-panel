@@ -5,7 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import type { Client } from "@/features/clients/api";
 import { cn } from "@/lib/cn";
-import { CONTENT_TYPES, type ContentType, TYPE_LABELS } from "@/lib/labels";
+import {
+  CONTENT_PLATFORMS,
+  CONTENT_TYPES,
+  type ContentPlatform,
+  type ContentType,
+  PLATFORM_LABELS,
+  TYPE_LABELS,
+} from "@/lib/labels";
 
 const chip = "flex h-9.5 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap";
 
@@ -150,6 +157,24 @@ export function TypeSelect({ value, onChange }: { value?: ContentType; onChange:
       {CONTENT_TYPES.map((type) => (
         <option key={type} value={type}>
           {TYPE_LABELS[type]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function PlatformSelect({ value, onChange }: { value?: ContentPlatform; onChange: (platform?: ContentPlatform) => void }) {
+  return (
+    <select
+      aria-label="Platform"
+      value={value ?? ""}
+      onChange={(event) => onChange((event.target.value || undefined) as ContentPlatform | undefined)}
+      className={cn(chip, "min-w-0 border-line bg-surface pr-8 text-ink-soft")}
+    >
+      <option value="">Platform: Tümü</option>
+      {CONTENT_PLATFORMS.map((platform) => (
+        <option key={platform} value={platform}>
+          {PLATFORM_LABELS[platform]}
         </option>
       ))}
     </select>

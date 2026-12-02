@@ -9,11 +9,18 @@ import { Panel } from "@/components/ui/panel";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useClients } from "@/features/clients/api";
 import { cn } from "@/lib/cn";
-import { CONTENT_STATUSES, CONTENT_TYPES, type ContentStatus, type ContentType } from "@/lib/labels";
+import {
+  CONTENT_PLATFORMS,
+  CONTENT_STATUSES,
+  CONTENT_TYPES,
+  type ContentStatus,
+  type ContentType,
+  PLATFORM_TYPE,
+} from "@/lib/labels";
 import { useUrlState } from "@/lib/use-url-state";
 import { useContents } from "./api";
 import { ContentBoard } from "./content-board";
-import { ClientChips, SearchInput, TypeSelect } from "./content-filters";
+import { ClientChips, PlatformSelect, SearchInput, TypeSelect } from "./content-filters";
 import { ContentFormDrawer } from "./content-form";
 import { ContentList, StatusTabs } from "./content-list";
 import { DeleteContentDialog } from "./delete-content-dialog";
@@ -28,6 +35,9 @@ export function ContentsView() {
   const url = useUrlState();
   const status = pick(CONTENT_STATUSES, url.get("status"));
   const type = pick(CONTENT_TYPES, url.get("type"));
+  // A platform filter only makes sense while social posts can be in the result.
+  const platformFilterOn = !type || type === PLATFORM_TYPE;
+  const platform = platformFilterOn ? pick(CONTENT_PLATFORMS, url.get("platform")) : undefined;
   const clientId = url.get("clientId");
   const q = url.get("q");
   const view = url.get("view") === "list" || status ? "list" : "board";
@@ -38,11 +48,13 @@ export function ContentsView() {
 
   const clients = useClients();
   const contents = useContents(
-    view === "list" ? { status, clientId, type, q, page, pageSize: LIST_PAGE_SIZE } : { clientId, type, q },
+    view === "list"
+      ? { status, clientId, type, platform, q, page, pageSize: LIST_PAGE_SIZE }
+      : { clientId, type, platform, q },
   );
   const [toDelete, setToDelete] = useState<Content>();
 
-  const hasFilters = Boolean(status || type || clientId || q);
+  const hasFilters = Boolean(status || type || platform || clientId || q);
   const setQuery = useCallback((value?: string) => url.set({ q: value, page: null }), [url]);
   const openEdit = (content: Content) => url.set({ edit: content.id, new: null });
   const openCreate = (initialStatus?: ContentStatus) => url.set({ new: "1", edit: null, newStatus: initialStatus });
@@ -57,10 +69,18 @@ export function ContentsView() {
         eyebrow={total !== undefined && clients.data ? `${total} içerik · ${clients.data.length} müşteri` : " "}
         title="İçerik panosu"
         actions={
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-2.5">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end sm:gap-2.5">
             <SearchInput value={q} onChange={setQuery} />
-            <TypeSelect value={type} onChange={(value: ContentType | undefined) => url.set({ type: value, page: null })} />
-            <div className="flex h-9.5 rounded-full bg-sunken p-1" role="group" aria-label="Görünüm">
+            <TypeSelect
+              value={type}
+              onChange={(value: ContentType | undefined) =>
+                url.set({ type: value, page: null, ...(value && value !== PLATFORM_TYPE ? { platform: null } : {}) })
+              }
+            />
+            {platformFilterOn && (
+              <PlatformSelect value={platform} onChange={(value) => url.set({ platform: value, page: null })} />
+            )}
+            <div className="flex h-9.5 rounded-full bg-sunken p-1 max-sm:col-span-2" role="group" aria-label="Görünüm">
               {[
                 { key: "board", label: "Pano", icon: Columns3 },
                 { key: "list", label: "Liste", icon: List },
@@ -112,7 +132,7 @@ export function ContentsView() {
             <EmptyState
               title="Bu filtrelere uygun içerik bulunamadı"
               action={
-                <Button variant="ghost" size="sm" onClick={() => url.set({ status: null, type: null, clientId: null, q: null, page: null })}>
+                <Button variant="ghost" size="sm" onClick={() => url.set({ status: null, type: null, platform: null, clientId: null, q: null, page: null })}>
                   Filtreleri temizle
                 </Button>
               }

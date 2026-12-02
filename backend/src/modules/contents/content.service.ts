@@ -2,7 +2,7 @@ import type { DB } from '../../db/database.js';
 import { isForeignKeyViolation } from '../../shared/db-errors.js';
 import { conflict, notFound, validationError } from '../../shared/errors.js';
 import { STATUS_LABELS } from '../../shared/labels.js';
-import { type ContentStatus, canTransition, INITIAL_STATUSES } from './content.constants.js';
+import { type ContentStatus, canTransition, INITIAL_STATUSES, PLATFORM_TYPE } from './content.constants.js';
 import { toContentResponse } from './content.mapper.js';
 import * as repository from './content.repository.js';
 import type { CreateContentInput, ListContentsQuery, UpdateContentInput } from './content.schemas.js';
@@ -31,18 +31,25 @@ async function withClientCheck<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-async function lockStatus(trx: DB, id: string) {
-  const status = await repository.findStatusForUpdate(trx, id);
-  if (!status) {
+async function lockContent(trx: DB, id: string) {
+  const row = await repository.findForUpdate(trx, id);
+  if (!row) {
     throw notFound(CONTENT_NOT_FOUND);
   }
-  return status;
+  return row;
 }
+
+async function lockStatus(trx: DB, id: string) {
+  return (await lockContent(trx, id)).status;
+}
+
+const platformsNotAllowed = () =>
+  validationError([{ field: 'platforms', message: 'Platform yalnızca sosyal medya içeriğinde seçilebilir.' }]);
 
 export async function listContents(db: DB, query: ListContentsQuery) {
   const [rows, statusCounts] = await Promise.all([
     repository.list(db, query),
-    repository.countByStatus(db, { clientId: query.clientId, type: query.type, q: query.q }),
+    repository.countByStatus(db, { clientId: query.clientId, type: query.type, platform: query.platform, q: query.q }),
   ]);
   const total = query.status
     ? statusCounts[query.status]
@@ -63,6 +70,9 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
   if (!INITIAL_STATUSES.includes(input.status)) {
     throw validationError([{ field: 'status', message: 'Yeni içerik Taslak veya Onayda olarak oluşturulabilir.' }]);
   }
+  if (input.type !== PLATFORM_TYPE && input.platforms.length > 0) {
+    throw platformsNotAllowed();
+  }
   const id = await withClientCheck(() =>
     db.transaction().execute(async (trx) => {
       const contentId = await repository.insert(trx, input);
@@ -76,7 +86,7 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
 export async function updateContent(db: DB, id: string, input: UpdateContentInput, userId: string) {
   await withClientCheck(() =>
     db.transaction().execute(async (trx) => {
-      const current = await lockStatus(trx, id);
+      const { status: current, type: currentType } = await lockContent(trx, id);
       if (current === 'published') {
         throw locked();
       }
@@ -84,7 +94,13 @@ export async function updateContent(db: DB, id: string, input: UpdateContentInpu
       if (next && next !== current && !canTransition(current, next)) {
         throw invalidTransition(current, next);
       }
-      await repository.update(trx, id, input);
+      const type = input.type ?? currentType;
+      if (type !== PLATFORM_TYPE && input.platforms?.length) {
+        throw platformsNotAllowed();
+      }
+      // Leaving the social post type drops the platforms that no longer apply.
+      const clearPlatforms = type !== PLATFORM_TYPE && currentType === PLATFORM_TYPE;
+      await repository.update(trx, id, clearPlatforms ? { ...input, platforms: [] } : input);
       if (next && next !== current) {
         await repository.insertStatusEvent(trx, { contentId: id, fromStatus: current, toStatus: next, userId });
       }

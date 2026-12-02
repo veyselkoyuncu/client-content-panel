@@ -1,8 +1,13 @@
 export const CONTENT_TYPES = ['social_post', 'blog_post', 'web_page', 'other'] as const;
 export const CONTENT_STATUSES = ['draft', 'in_review', 'published'] as const;
+export const CONTENT_PLATFORMS = ['instagram', 'linkedin', 'tiktok', 'x', 'facebook', 'youtube'] as const;
 
 export type ContentType = (typeof CONTENT_TYPES)[number];
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+export type ContentPlatform = (typeof CONTENT_PLATFORMS)[number];
+
+/** Only social posts go out on platforms; every other type keeps an empty list. */
+export const PLATFORM_TYPE: ContentType = 'social_post';
 
 export const INITIAL_STATUSES: readonly ContentStatus[] = ['draft', 'in_review'];
 

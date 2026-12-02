@@ -1,5 +1,5 @@
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from 'kysely';
-import type { ContentStatus, ContentType } from '../modules/contents/content.constants.js';
+import type { ContentPlatform, ContentStatus, ContentType } from '../modules/contents/content.constants.js';
 
 type CreatedAt = ColumnType<Date, Date | undefined, never>;
 type UpdatedAt = ColumnType<Date, Date | undefined, never>;
@@ -39,6 +39,7 @@ export interface ContentsTable {
   clientId: string;
   title: string;
   type: ContentType;
+  platforms: ColumnType<ContentPlatform[], ContentPlatform[] | undefined, ContentPlatform[]>;
   status: ColumnType<ContentStatus, ContentStatus | undefined, ContentStatus>;
   body: string | null;
   link: string | null;

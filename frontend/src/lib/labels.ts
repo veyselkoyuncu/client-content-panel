@@ -1,8 +1,32 @@
 export const CONTENT_STATUSES = ["draft", "in_review", "published"] as const;
 export const CONTENT_TYPES = ["social_post", "blog_post", "web_page", "other"] as const;
 
+export const CONTENT_PLATFORMS = ["instagram", "linkedin", "tiktok", "x", "facebook", "youtube"] as const;
+
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 export type ContentType = (typeof CONTENT_TYPES)[number];
+export type ContentPlatform = (typeof CONTENT_PLATFORMS)[number];
+
+/** Platforms only apply to this type; the API rejects them on other types. */
+export const PLATFORM_TYPE: ContentType = "social_post";
+
+export const PLATFORM_LABELS: Record<ContentPlatform, string> = {
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  tiktok: "TikTok",
+  x: "X",
+  facebook: "Facebook",
+  youtube: "YouTube",
+};
+
+export const PLATFORM_SHORT_LABELS: Record<ContentPlatform, string> = {
+  instagram: "IG",
+  linkedin: "in",
+  tiktok: "TT",
+  x: "X",
+  facebook: "FB",
+  youtube: "YT",
+};
 
 export const STATUS_LABELS: Record<ContentStatus, string> = {
   draft: "Taslak",

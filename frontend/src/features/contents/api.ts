@@ -4,13 +4,14 @@ import { clientKeys } from "@/features/clients/api";
 import { dashboardKeys } from "@/features/dashboard/api";
 import { api, type DataResponse } from "@/lib/api";
 import { useToast } from "@/components/ui/toast";
-import { type ContentStatus, type ContentType, STATUS_LABELS } from "@/lib/labels";
+import { type ContentPlatform, type ContentStatus, type ContentType, STATUS_LABELS } from "@/lib/labels";
 import type { Content, StatusCounts } from "./types";
 
 export interface ContentFilters {
   status?: ContentStatus;
   clientId?: string;
   type?: ContentType;
+  platform?: ContentPlatform;
   q?: string;
   page?: number;
   pageSize?: number;
@@ -20,6 +21,7 @@ export interface ContentInput {
   clientId: string;
   title: string;
   type: ContentType;
+  platforms: ContentPlatform[];
   status: ContentStatus;
   dueDate: string | null;
   body: string | null;
