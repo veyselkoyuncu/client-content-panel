@@ -107,7 +107,7 @@ export function ActivityView() {
         }
       />
 
-      <div role="tablist" aria-label="Hareket türü" className="flex gap-1 overflow-x-auto rounded-full bg-sunken p-1 sm:w-fit">
+      <div role="tablist" aria-label="Hareket türü" className="flex gap-1 overflow-x-auto rounded-full bg-sunken p-1 sm:w-fit sm:max-w-full">
         {tabs.map((tab) => (
           <button
             key={tab.key}

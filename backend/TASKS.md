@@ -41,7 +41,7 @@
 - [x] OpenAPI document generated from the Zod schemas, Swagger UI at `/api/docs`, cookie auth and error format documented
 - [x] Tests for platform, assignee, deletion history and the OpenAPI document
 - [x] Assignee changes recorded in the history (`assigned` action with the previous and new assignee)
-- [ ] MIT license
+- [x] MIT license
 
 ## Release
 - [x] Refresh demo data before release (platforms, assignees and assignment history on the live data)

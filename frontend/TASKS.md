@@ -47,7 +47,7 @@
 - [x] API docs link in the help page
 - [x] Assignee changes in the content history and on the activity page
 - [x] Clear error messages: say when the API cannot be reached instead of the generic "unexpected error"
-- [ ] README: new features, screenshots
+- [x] README: new features, screenshots
 
 ## Quality
 - [x] Loading, empty and error states on every screen, 404 and error pages
