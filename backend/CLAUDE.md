@@ -37,7 +37,7 @@ src/
 - Social posts can target several platforms (`instagram`, `linkedin`, `tiktok`, `x`, `facebook`, `youtube`); other types have none, and changing the type away from `social_post` clears them. One status covers all platforms of a content; platforms that need separate approval are separate contents.
 - Content statuses: `draft`, `in_review`, `published`. New content starts as `draft` or `in_review`, never `published`.
 - Allowed transitions: `draft → in_review`, `in_review → draft | published`. Published content is read-only; the only way back is the unpublish action (`published → draft`). Invalid transitions return `409 INVALID_TRANSITION`.
-- Every status change (and creation) is recorded in `content_status_events` with the acting user, in the same transaction as the change.
+- Every creation, status change and deletion is recorded in `content_status_events` (`action`) with the acting user, in the same transaction as the change. Events copy the content title and client name, so history survives deleting the content (`content_id` becomes null) or the client.
 - Content has an optional due date (planned publish date). Content is overdue when its due date is before today (Europe/Istanbul) and it is not published.
 - Client names are unique, case-insensitive with Turkish casing rules.
 - A client with content cannot be deleted.

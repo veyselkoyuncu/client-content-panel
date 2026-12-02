@@ -2,19 +2,25 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DataResponse } from "@/lib/api";
 import type { ContentStatus } from "@/lib/labels";
 
+export type EventAction = "created" | "status_changed" | "deleted";
+
 export interface StatusEvent {
   id: string;
+  action: EventAction;
   fromStatus: ContentStatus | null;
-  toStatus: ContentStatus;
+  /** Null for `deleted` events. */
+  toStatus: ContentStatus | null;
   createdAt: string;
   user: { id: string; name: string } | null;
-  content: { id: string; title: string; status: ContentStatus };
-  client: { id: string; name: string };
+  /** `id` and `status` are null once the content has been deleted; the title is kept. */
+  content: { id: string | null; title: string; status: ContentStatus | null };
+  client: { id: string | null; name: string };
 }
 
 export interface ActivityFilters {
   clientId?: string;
   status?: ContentStatus;
+  action?: EventAction;
   q?: string;
   page: number;
   pageSize: number;
@@ -43,6 +49,7 @@ export function useActivity(filters: ActivityFilters) {
   const params = new URLSearchParams({ page: String(filters.page), pageSize: String(filters.pageSize) });
   if (filters.clientId) params.set("clientId", filters.clientId);
   if (filters.status) params.set("status", filters.status);
+  if (filters.action) params.set("action", filters.action);
   if (filters.q) params.set("q", filters.q);
   return useQuery({
     queryKey: activityKeys.list(filters),

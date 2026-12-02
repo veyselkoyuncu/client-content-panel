@@ -1,5 +1,5 @@
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from 'kysely';
-import type { ContentPlatform, ContentStatus, ContentType } from '../modules/contents/content.constants.js';
+import type { ContentPlatform, ContentStatus, ContentType, EventAction } from '../modules/contents/content.constants.js';
 
 type CreatedAt = ColumnType<Date, Date | undefined, never>;
 type UpdatedAt = ColumnType<Date, Date | undefined, never>;
@@ -52,9 +52,15 @@ export interface ContentsTable {
 
 export interface ContentStatusEventsTable {
   id: Generated<string>;
-  contentId: string;
+  /** Null once the content has been deleted; the snapshot columns keep the event readable. */
+  contentId: string | null;
+  action: EventAction;
   fromStatus: ContentStatus | null;
-  toStatus: ContentStatus;
+  /** Null only for `deleted` events. */
+  toStatus: ContentStatus | null;
+  contentTitle: string;
+  clientId: string | null;
+  clientName: string;
   userId: string | null;
   createdAt: ColumnType<Date, Date | undefined, never>;
 }

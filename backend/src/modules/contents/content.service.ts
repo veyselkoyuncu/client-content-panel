@@ -92,7 +92,7 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
   const id = await withReferenceCheck(() =>
     db.transaction().execute(async (trx) => {
       const contentId = await repository.insert(trx, input);
-      await repository.insertStatusEvent(trx, { contentId, fromStatus: null, toStatus: input.status, userId });
+      await repository.insertEvent(trx, { contentId, action: 'created', fromStatus: null, toStatus: input.status, userId });
       return contentId;
     }),
   );
@@ -118,7 +118,7 @@ export async function updateContent(db: DB, id: string, input: UpdateContentInpu
       const clearPlatforms = type !== PLATFORM_TYPE && currentType === PLATFORM_TYPE;
       await repository.update(trx, id, clearPlatforms ? { ...input, platforms: [] } : input);
       if (next && next !== current) {
-        await repository.insertStatusEvent(trx, { contentId: id, fromStatus: current, toStatus: next, userId });
+        await repository.insertEvent(trx, { contentId: id, action: 'status_changed', fromStatus: current, toStatus: next, userId });
       }
     }),
   );
@@ -135,7 +135,7 @@ export async function updateContentStatus(db: DB, id: string, status: ContentSta
       throw invalidTransition(current, status);
     }
     await repository.update(trx, id, { status });
-    await repository.insertStatusEvent(trx, { contentId: id, fromStatus: current, toStatus: status, userId });
+    await repository.insertEvent(trx, { contentId: id, action: 'status_changed', fromStatus: current, toStatus: status, userId });
   });
   return getContent(db, id);
 }
@@ -147,17 +147,19 @@ export async function unpublishContent(db: DB, id: string, userId: string) {
       throw conflict('INVALID_TRANSITION', 'Yalnızca yayındaki içerik yayından kaldırılabilir.');
     }
     await repository.update(trx, id, { status: 'draft' });
-    await repository.insertStatusEvent(trx, { contentId: id, fromStatus: 'published', toStatus: 'draft', userId });
+    await repository.insertEvent(trx, { contentId: id, action: 'status_changed', fromStatus: 'published', toStatus: 'draft', userId });
   });
   return getContent(db, id);
 }
 
-export async function deleteContent(db: DB, id: string) {
+export async function deleteContent(db: DB, id: string, userId: string) {
   await db.transaction().execute(async (trx) => {
     const current = await lockStatus(trx, id);
     if (current === 'published') {
       throw locked();
     }
+    // The event is written first so it can copy the title and client; deleting then detaches all events.
+    await repository.insertEvent(trx, { contentId: id, action: 'deleted', fromStatus: current, toStatus: null, userId });
     await repository.remove(trx, id);
   });
 }

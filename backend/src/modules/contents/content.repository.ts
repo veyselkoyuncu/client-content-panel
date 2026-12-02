@@ -2,7 +2,7 @@ import { type Expression, type ExpressionBuilder, type SqlBool, sql } from 'kyse
 import type { DB } from '../../db/database.js';
 import type { ContentUpdate, Database, NewContent } from '../../db/types.js';
 import { containsText, today, turkishOrder } from '../../shared/sql.js';
-import type { ContentStatus } from './content.constants.js';
+import type { ContentStatus, EventAction } from './content.constants.js';
 import type { ListContentsQuery } from './content.schemas.js';
 
 /** `assigneeId`: a user id, or null for unassigned contents. */
@@ -107,9 +107,34 @@ export function findForUpdate(db: DB, id: string) {
   return db.selectFrom('contents').select(['status', 'type']).where('id', '=', id).forUpdate().executeTakeFirst();
 }
 
-export async function insertStatusEvent(
-  db: DB,
-  event: { contentId: string; fromStatus: ContentStatus | null; toStatus: ContentStatus; userId: string },
-) {
-  await db.insertInto('contentStatusEvents').values(event).execute();
+interface NewEvent {
+  contentId: string;
+  action: EventAction;
+  fromStatus: ContentStatus | null;
+  toStatus: ContentStatus | null;
+  userId: string;
+}
+
+/** Records an event with a snapshot of the content title and client as they are right now. */
+export async function insertEvent(db: DB, event: NewEvent) {
+  await db
+    .insertInto('contentStatusEvents')
+    .columns(['contentId', 'action', 'fromStatus', 'toStatus', 'userId', 'contentTitle', 'clientId', 'clientName'])
+    .expression(
+      db
+        .selectFrom('contents')
+        .innerJoin('clients', 'clients.id', 'contents.clientId')
+        .select([
+          'contents.id',
+          sql.lit(event.action).as('action'),
+          sql<ContentStatus | null>`${event.fromStatus}::varchar`.as('fromStatus'),
+          sql<ContentStatus | null>`${event.toStatus}::varchar`.as('toStatus'),
+          sql<string>`${event.userId}::uuid`.as('userId'),
+          'contents.title',
+          'clients.id as clientId',
+          'clients.name',
+        ])
+        .where('contents.id', '=', event.contentId),
+    )
+    .execute();
 }

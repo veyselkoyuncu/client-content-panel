@@ -147,7 +147,8 @@ export function HelpView() {
               Platformlar ayrı ayrı onaylanacaksa her biri için ayrı içerik aç.
             </Tip>
             <Tip icon={History} title="Her değişiklik kaydedilir">
-              Durum değişiklikleri, yapan kişi ve zamanıyla birlikte içeriğin geçmişine yazılır.
+              Durum değişiklikleri, yapan kişi ve zamanıyla birlikte içeriğin geçmişine yazılır. Silinen içeriğin
+              geçmişi de kaybolmaz: Hareketler sayfasındaki &quot;Silinenler&quot; sekmesinde kimin ne zaman sildiği görünür.
             </Tip>
           </ul>
         </Panel>

@@ -30,7 +30,7 @@ Bilinçli olarak dışarıda bıraktıklarım: kayıt ekranı ve rol/yetki yöne
 - **İçerik panosu:** üç sütunlu pano ya da sayfalı liste; müşteri, tür, platform, sorumlu ("Bana atananlar") ve durum filtreleri, başlıkta arama, sıralama. Kartlar sütunlar arasında fareyle ya da klavyeyle taşınabilir.
 - **İçerik paneli:** oluşturma ve düzenleme aynı yan panelde; sorumlu, teslim tarihi, bağlantı, durum, sosyal medya içeriği için platformlar (Instagram, LinkedIn, TikTok, X, Facebook, YouTube). Yayındaki içerik salt okunur açılır, altında içeriğin durum geçmişi görünür.
 - **Müşteriler:** liste, arama, müşteri detayında o müşterinin içerikleri ve durum dağılımı.
-- **Hareketler:** bütün durum değişiklikleri gün gün; içerik başlığıyla arama, müşteriye ve yeni duruma göre filtre.
+- **Hareketler:** bütün durum değişiklikleri ve silinen içerikler gün gün; içerik başlığıyla arama, müşteriye, yeni duruma ve "Silinenler"e göre filtre.
 - **Nasıl kullanılır?:** panelin içinde tek ekranlık kısa rehber.
 
 ## Mimari
@@ -66,7 +66,7 @@ Repo tek, uygulamalar iki ve birbirinden bağımsız. `backend/` ve `frontend/` 
 
 **Durum akışı API'de uygulanır.** Geçişler sınırlı: `draft → in_review`, `in_review → draft | published`. Yeni içerik doğrudan yayında başlayamaz. Yayındaki içerik kilitlidir: düzenlenemez, silinemez, tek çıkış yolu "Yayından kaldır" ile taslağa dönmektir. Kural arayüzde de yansıtılır (menüler, form ve pano yalnızca izin verilen hedefleri sunar) ama asıl koruma API'dedir; arayüzü atlayan bir istek `409 INVALID_TRANSITION` ya da `409 CONTENT_LOCKED` alır.
 
-**Geçmiş, değişiklikle aynı transaction'da yazılır.** Her oluşturma ve durum değişikliği `content_status_events` tablosuna, yapan kullanıcıyla birlikte kaydedilir. Satır `SELECT … FOR UPDATE` ile kilitlenir; aynı anda gelen iki güncelleme geçmişi ya da kuralları bozamaz. Geçmiş tablosu sonradan eklendiği için migration mevcut içeriklere geriye dönük kayıt da üretir.
+**Geçmiş, değişiklikle aynı transaction'da yazılır.** Her oluşturma ve durum değişikliği `content_status_events` tablosuna, yapan kullanıcıyla birlikte kaydedilir. Satır `SELECT … FOR UPDATE` ile kilitlenir; aynı anda gelen iki güncelleme geçmişi ya da kuralları bozamaz. Geçmiş tablosu sonradan eklendiği için migration mevcut içeriklere geriye dönük kayıt da üretir. Geçmiş içerikten de bağımsızdır: her olay başlığı ve müşteriyi o anki haliyle kopyalar, içerik silinince kayıtlar silinmez ve kimin sildiği bir "silindi" olayı olarak eklenir.
 
 **Veritabanı ikinci savunma hattı.** Zod ile doğrulanan her kural veritabanında da var: `NOT NULL`, `CHECK`, foreign key ve unique index'ler. İçeriği olan müşteri silinemez (`ON DELETE RESTRICT`); içerikler sessizce kaybolmaz.
 
@@ -86,7 +86,7 @@ Repo tek, uygulamalar iki ve birbirinden bağımsız. `backend/` ve `frontend/` 
 
 ## Kalite ve çalışma şekli
 
-**Testler gerçek veritabanıyla çalışır.** Backend'de 45 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
+**Testler gerçek veritabanıyla çalışır.** Backend'de 51 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
 
 **CI.** Her pull request'te GitHub Actions backend için tip kontrolü ve testleri (PostgreSQL servisiyle), frontend için lint ve production derlemesini çalıştırır. Vercel her pull request için bir önizleme ortamı kurar.
 

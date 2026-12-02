@@ -53,7 +53,7 @@ Sayfa dosyaları (`app/`) ince tutulur; ekranın kendisi ilgili `features/` klas
 | `/` | Özet: durum akışı, ilgilenilmesi gerekenler (geciken ve iki gün içinde teslim), müşteri dağılımı |
 | `/contents` | İçerik panosu ve liste görünümü; filtreler, arama, sürükle-bırak, oluşturma/düzenleme paneli |
 | `/clients`, `/clients/:id` | Müşteri listesi ve müşterinin içerikleri |
-| `/activity` | Tüm durum değişiklikleri, gün gün; başlık araması, müşteri ve durum filtresi |
+| `/activity` | Tüm hareketler gün gün; başlık araması, müşteri ve durum filtresi, "Silinenler" sekmesi (silinen içerik bağlantısız gösterilir) |
 | `/help` | Kısa kullanım rehberi |
 
 ## API erişimi ve oturum
