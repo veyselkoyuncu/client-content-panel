@@ -10,4 +10,5 @@ function isPostgresError(error: unknown): error is PostgresError {
 export const isUniqueViolation = (error: unknown, constraint: string) =>
   isPostgresError(error) && error.code === '23505' && error.constraint === constraint;
 
-export const isForeignKeyViolation = (error: unknown) => isPostgresError(error) && error.code === '23503';
+export const isForeignKeyViolation = (error: unknown, constraint?: string) =>
+  isPostgresError(error) && error.code === '23503' && (constraint === undefined || error.constraint === constraint);

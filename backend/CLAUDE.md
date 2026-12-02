@@ -43,6 +43,7 @@ src/
 - A client with content cannot be deleted.
 - Dashboard numbers are computed with aggregate queries on every request.
 - Authentication uses an opaque session token in an httpOnly cookie; only its SHA-256 hash is stored in `sessions`. Sessions last 7 days. There is no registration; users come from the seed.
+- A content can have one assignee (`assignee_id`, set to null when the user is deleted). Users without a password hash are team members who can be assigned but cannot sign in.
 
 ## Conventions
 

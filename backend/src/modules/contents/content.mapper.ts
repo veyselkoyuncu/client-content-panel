@@ -1,4 +1,15 @@
-export function toContentResponse<T extends { clientId: string; clientName: string }>(row: T) {
-  const { clientId, clientName, ...content } = row;
-  return { ...content, client: { id: clientId, name: clientName } };
+interface ContentJoins {
+  clientId: string;
+  clientName: string;
+  assigneeId: string | null;
+  assigneeName: string | null;
+}
+
+export function toContentResponse<T extends ContentJoins>(row: T) {
+  const { clientId, clientName, assigneeId, assigneeName, ...content } = row;
+  return {
+    ...content,
+    client: { id: clientId, name: clientName },
+    assignee: assigneeId && assigneeName ? { id: assigneeId, name: assigneeName } : null,
+  };
 }

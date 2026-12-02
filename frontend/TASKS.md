@@ -42,10 +42,11 @@
 ## Iteration 4: platform, assignee, deletion log
 - [x] Multi-select platform picker in the form (only for social posts) with a hint that one approval covers all selected platforms, platform icons on cards and rows, platform filter
 - [x] Help page: platforms share one status; open separate contents when platforms need separate approval
-- [ ] Assignee picker in the form, initials avatar on cards and rows, "Assigned to me" filter
+- [x] Assignee picker in the form, initials avatar on cards and rows, "Assigned to me" filter
 - [ ] Activity page: deleted contents shown without a link, "Deleted" filter
 - [ ] API docs link in the help page
 - [ ] Assignee changes in the content history and on the activity page
+- [ ] Clear error messages: say when the API cannot be reached instead of the generic "unexpected error"
 - [ ] README: new features, screenshots
 
 ## Quality

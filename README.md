@@ -27,8 +27,8 @@ Bilinçli olarak dışarıda bıraktıklarım: kayıt ekranı ve rol/yetki yöne
 ## Neler var
 
 - **Özet:** durum bazlı sayılar, geciken ve yaklaşan teslimler, müşteri dağılımı, her durumdaki son içerikler.
-- **İçerik panosu:** üç sütunlu pano ya da sayfalı liste; müşteri, tür, platform ve durum filtreleri, başlıkta arama, sıralama. Kartlar sütunlar arasında fareyle ya da klavyeyle taşınabilir.
-- **İçerik paneli:** oluşturma ve düzenleme aynı yan panelde; teslim tarihi, bağlantı, durum, sosyal medya içeriği için platformlar (Instagram, LinkedIn, TikTok, X, Facebook, YouTube). Yayındaki içerik salt okunur açılır, altında içeriğin durum geçmişi görünür.
+- **İçerik panosu:** üç sütunlu pano ya da sayfalı liste; müşteri, tür, platform, sorumlu ("Bana atananlar") ve durum filtreleri, başlıkta arama, sıralama. Kartlar sütunlar arasında fareyle ya da klavyeyle taşınabilir.
+- **İçerik paneli:** oluşturma ve düzenleme aynı yan panelde; sorumlu, teslim tarihi, bağlantı, durum, sosyal medya içeriği için platformlar (Instagram, LinkedIn, TikTok, X, Facebook, YouTube). Yayındaki içerik salt okunur açılır, altında içeriğin durum geçmişi görünür.
 - **Müşteriler:** liste, arama, müşteri detayında o müşterinin içerikleri ve durum dağılımı.
 - **Hareketler:** bütün durum değişiklikleri gün gün; içerik başlığıyla arama, müşteriye ve yeni duruma göre filtre.
 - **Nasıl kullanılır?:** panelin içinde tek ekranlık kısa rehber.
@@ -78,13 +78,15 @@ Repo tek, uygulamalar iki ve birbirinden bağımsız. `backend/` ve `frontend/` 
 
 **Bir içerik, birden fazla platform, tek onay.** Aynı gönderi çoğu zaman birkaç platformda birlikte yayınlanır; her platform için ayrı kart açmak aynı metni iki kez onaya göndermek demek. Bu yüzden sosyal medya içeriği birden fazla platform taşıyabilir ve durumu hepsi için ortaktır. Bilinçli sınır: "LinkedIn'de yayında, Instagram'da onayda" gibi platform bazlı durum yok; platformlar ayrı onaylanacaksa ayrı içerik açılır. Bu sınır formda ve "Nasıl kullanılır?" sayfasında kullanıcıya da söylenir. Platformların yalnızca sosyal medya içeriğinde bulunabileceği kuralı veritabanında da kısıtlıdır.
 
+**Sorumlu atama, rol sistemi olmadan.** Her içeriğe ekipten bir sorumlu atanabilir; kartta yuvarlak avatarla (müşteriler kare) görünür ve "Bana atananlar" filtresi kişinin kendi işlerini listeler. Ekip üyeleri `users` tablosunda; demo için yalnızca bir hesap giriş yapabilir, diğerleri şifresiz kaydedilir ve sadece atanabilir. Kullanıcı silinirse içerikleri kaybolmaz, sorumlu alanı boşalır.
+
 **Filtreler URL'de.** Arama, filtreler, görünüm, sayfa ve açık olan panel adres çubuğunda tutulur. Bir görünüm bağlantıyla paylaşılabilir; yenilemede ve geri tuşunda kaybolmaz.
 
 **Erişilebilirlik ve mobil baştan düşünüldü.** Panellerde odak tuzağı, menülerde ok tuşları, panoda klavyeyle taşıma ve Türkçe ekran okuyucu duyuruları, `prefers-reduced-motion` desteği. Durum hiçbir yerde yalnızca renkle anlatılmaz. 375px genişlikte pano sekmelere, tablolar kartlara dönüşür.
 
 ## Kalite ve çalışma şekli
 
-**Testler gerçek veritabanıyla çalışır.** Backend'de 39 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
+**Testler gerçek veritabanıyla çalışır.** Backend'de 45 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
 
 **CI.** Her pull request'te GitHub Actions backend için tip kontrolü ve testleri (PostgreSQL servisiyle), frontend için lint ve production derlemesini çalıştırır. Vercel her pull request için bir önizleme ortamı kurar.
 

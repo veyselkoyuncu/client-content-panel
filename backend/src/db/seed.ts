@@ -21,6 +21,12 @@ function dayOffset(days: number): string {
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
 
+const TEAM = [
+  { email: 'burcu.tan@panel.local', name: 'Burcu Tan' },
+  { email: 'emre.celik@panel.local', name: 'Emre Çelik' },
+  { email: 'kerem.aksu@panel.local', name: 'Kerem Aksu' },
+];
+
 const clients = [
   { key: 'deniz', name: 'Deniz Kahve', industry: 'Yiyecek & İçecek', contactName: 'Ayşe Demir', email: 'ayse.demir@example.com', phone: '+90 532 410 22 18', website: 'https://example.com/deniz-kahve' },
   { key: 'atlas', name: 'Atlas Mobilya', industry: 'Perakende', contactName: 'Murat Kaya', email: 'murat.kaya@example.com', phone: '+90 533 287 64 05', website: 'https://example.com/atlas-mobilya' },
@@ -97,6 +103,14 @@ async function main() {
       .returning('id')
       .executeTakeFirstOrThrow();
 
+    // Team members only exist to be assigned; without a password they cannot sign in.
+    const team = await trx
+      .insertInto('users')
+      .values(TEAM.map((member) => ({ ...member, passwordHash: null })))
+      .returning('id')
+      .execute();
+    const assignees = [admin.id, ...team.map((member) => member.id), null];
+
     const clientIds = new Map<ClientKey, string>();
     for (const [index, { key, ...client }] of clients.entries()) {
       const created = await trx
@@ -110,8 +124,9 @@ async function main() {
     await trx
       .insertInto('contents')
       .values(
-        contents.map((content) => ({
+        contents.map((content, index) => ({
           clientId: clientIds.get(content.client)!,
+          assigneeId: assignees[index % assignees.length],
           title: content.title,
           type: content.type,
           platforms: content.platforms ?? [],
@@ -136,7 +151,7 @@ async function main() {
     `.execute(trx);
   });
 
-  console.log(`Seeded 1 user, ${clients.length} clients, ${contents.length} contents.`);
+  console.log(`Seeded ${TEAM.length + 1} users, ${clients.length} clients, ${contents.length} contents.`);
   await db.destroy();
 }
 

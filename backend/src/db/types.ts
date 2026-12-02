@@ -8,7 +8,8 @@ export interface UsersTable {
   id: Generated<string>;
   email: string;
   name: string;
-  passwordHash: string;
+  /** Null for team members who can be assigned to contents but cannot sign in. */
+  passwordHash: string | null;
   createdAt: CreatedAt;
   updatedAt: UpdatedAt;
 }
@@ -40,6 +41,7 @@ export interface ContentsTable {
   title: string;
   type: ContentType;
   platforms: ColumnType<ContentPlatform[], ContentPlatform[] | undefined, ContentPlatform[]>;
+  assigneeId: string | null;
   status: ColumnType<ContentStatus, ContentStatus | undefined, ContentStatus>;
   body: string | null;
   link: string | null;

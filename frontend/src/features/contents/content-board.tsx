@@ -23,6 +23,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusDot } from "@/components/ui/status-badge";
 import { useToast } from "@/components/ui/toast";
+import { AssigneeAvatar } from "@/components/ui/assignee-avatar";
 import { PlatformTags } from "@/components/ui/platform-tags";
 import { TypeBadge } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
@@ -84,18 +85,21 @@ function CardView({
           <Avatar name={content.client.name} size={22} />
           <span className="truncate">{content.client.name}</span>
         </span>
-        {content.dueDate && (
-          <span
-            className={cn(
-              "flex shrink-0 items-center gap-1 text-xs font-semibold",
-              content.isOverdue ? "text-danger" : "text-muted",
-            )}
-          >
-            {content.isOverdue ? <CircleAlert className="size-3.5" /> : <CalendarDays className="size-3.5" />}
-            {formatDueDate(content.dueDate)}
-            {content.isOverdue && " · Gecikti"}
-          </span>
-        )}
+        <span className="flex shrink-0 items-center gap-2">
+          {content.dueDate && (
+            <span
+              className={cn(
+                "flex items-center gap-1 text-xs font-semibold",
+                content.isOverdue ? "text-danger" : "text-muted",
+              )}
+            >
+              {content.isOverdue ? <CircleAlert className="size-3.5" /> : <CalendarDays className="size-3.5" />}
+              {formatDueDate(content.dueDate)}
+              {content.isOverdue && " · Gecikti"}
+            </span>
+          )}
+          <AssigneeAvatar assignee={content.assignee} />
+        </span>
       </div>
     </>
   );
