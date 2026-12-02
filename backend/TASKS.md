@@ -38,8 +38,8 @@
 - [x] `GET /api/users` for the assignee picker; seed team members who can be assigned but cannot sign in
 - [x] `006_event_snapshot` migration: history keeps the content title and client, survives content deletion (`set null` instead of `cascade`), `action` column (`created`, `status_changed`, `deleted`)
 - [x] Deleting a content writes a `deleted` event with the acting user in the same transaction
-- [ ] OpenAPI document generated from the Zod schemas, Swagger UI at `/api/docs`, cookie auth and error format documented
-- [ ] Tests for platform, assignee, deletion history and the OpenAPI document
+- [x] OpenAPI document generated from the Zod schemas, Swagger UI at `/api/docs`, cookie auth and error format documented
+- [x] Tests for platform, assignee, deletion history and the OpenAPI document
 - [ ] Assignee changes recorded in the history (`assigned` action with the previous and new assignee)
 - [ ] MIT license
 

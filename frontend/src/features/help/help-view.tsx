@@ -1,7 +1,9 @@
 import {
   ArrowLeftRight,
   ArrowRight,
+  Braces,
   Columns3,
+  ExternalLink,
   FilePlus2,
   Hand,
   History,
@@ -195,12 +197,36 @@ export function HelpView() {
           <PanelHeader title="Hareketler" action={<MoreLink href="/activity">Hareketlere git</MoreLink>} />
           <ul className="flex flex-col gap-4">
             <Tip icon={History} title="Tüm geçmiş">
-              Bütün durum değişiklikleri gün gün listelenir. İçerik başlığıyla ara, müşteriye ya da yeni duruma göre
-              filtrele. Tek bir içeriğin geçmişi düzenleme panelinin altında da görünür.
+              Bütün durum değişiklikleri ve silinen içerikler gün gün listelenir. İçerik başlığıyla ara, müşteriye,
+              yeni duruma ya da &quot;Silinenler&quot;e göre filtrele. Tek bir içeriğin geçmişi düzenleme panelinin altında
+              da görünür.
             </Tip>
           </ul>
         </Panel>
       </div>
+
+      <Panel>
+        <PanelHeader
+          title="API"
+          action={
+            <a
+              href="/api/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[13px] font-bold text-ink hover:underline"
+            >
+              API dokümantasyonu
+              <ExternalLink className="size-3.5" />
+            </a>
+          }
+        />
+        <ul className="flex flex-col gap-4">
+          <Tip icon={Braces} title="Panelin yaptığı her şey API ile de yapılabilir">
+            Uç noktalar, istek alanları ve hata kodları Swagger sayfasında. Panelde oturum açıksan &quot;Try it
+            out&quot; ile istekleri doğrudan deneyebilirsin.
+          </Tip>
+        </ul>
+      </Panel>
     </>
   );
 }

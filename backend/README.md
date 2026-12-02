@@ -101,7 +101,9 @@ Migration'lar `src/db/migrations` altında sıralıdır ve `docker compose up` s
 
 ## Endpoint'ler
 
-Health ve login dışındaki tüm endpoint'ler oturum cookie'si gerektirir.
+Health, login ve dokümantasyon dışındaki tüm endpoint'ler oturum cookie'si gerektirir.
+
+**Swagger:** `/api/docs` (OpenAPI 3.1 belgesi `/api/docs/json`). Canlıda panel üzerinden açılır: https://client-content-panel-frontend.vercel.app/api/docs. Panel aynı adreste olduğu için oturum açıkken "Try it out" doğrudan çalışır. Belge [`src/docs/openapi.ts`](src/docs/openapi.ts) içinde, route'ların doğruladığı Zod şemalarından üretilir. İstek gövdeleri ve sorgu parametreleri bu yüzden koddan ayrışamaz. Bir test, belgedeki uçlarla uygulamanın sunduğu uçların birebir aynı olduğunu kontrol eder.
 
 | Metot | Adres | Açıklama |
 |---|---|---|
@@ -148,7 +150,7 @@ Testler uygulamayı gerçek haliyle (`fastify.inject`) ve gerçek bir PostgreSQL
 npm test
 ```
 
-8 dosyada 51 test:
+9 dosyada 54 test:
 
 | Dosya | Kapsam |
 |---|---|
@@ -156,6 +158,7 @@ npm test
 | `auth.test.ts` | Oturumsuz erişimin reddi, hatalı girişte genel hata mesajı, `httpOnly` cookie, çıkışta oturumun geçersizleşmesi |
 | `clients.test.ts` | Müşteri CRUD, alan hataları, Türkçe kurallarla benzersiz ad ve sıralama, içeriği olan müşterinin silinememesi |
 | `contents.test.ts` | İçerik CRUD, müşteri ilişkisi, validasyon hataları, filtreler, arama, sıralama, sayfalama, gecikme kuralı |
+| `openapi.test.ts` | Belgenin oturumsuz sunulması (OpenAPI 3.1, cookie güvenlik şeması), belgedeki uçlarla uygulamanın uçlarının birebir eşleşmesi, istek şemalarının Zod'dan gelmesi |
 | `platforms.test.ts` | Platform listesinin tekilleştirilmesi, geçersiz platform, yalnızca sosyal medyada izin, tür değişince temizlenmesi, platform filtresi, veritabanı kısıtı |
 | `deletion-log.test.ts` | Silmeden sonra geçmişin ve silme kaydının kalması, silen kişi, silinenler filtresi, müşteri ve başlık filtreleri, canlı içerikte güncel başlık, müşteri silinince adın korunması, yayındaki içeriğin silinememesi, veritabanı kısıtı |
 | `dashboard.test.ts` | Özet sayıları ve ilgilenilmesi gereken içerikler |

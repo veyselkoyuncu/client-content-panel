@@ -44,7 +44,7 @@
 - [x] Help page: platforms share one status; open separate contents when platforms need separate approval
 - [x] Assignee picker in the form, initials avatar on cards and rows, "Assigned to me" filter
 - [x] Activity page: deleted contents shown without a link, "Deleted" filter
-- [ ] API docs link in the help page
+- [x] API docs link in the help page
 - [ ] Assignee changes in the content history and on the activity page
 - [ ] Clear error messages: say when the API cannot be reached instead of the generic "unexpected error"
 - [ ] README: new features, screenshots

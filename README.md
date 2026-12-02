@@ -6,6 +6,7 @@ Ajans hesap yöneticileri için bir takip paneli. Müşteriler kaydedilir; sosya
 |---|---|
 | **Canlı panel** | https://client-content-panel-frontend.vercel.app |
 | **API** | https://panel-api.lazyantlab.com/api/health |
+| **API dokümantasyonu** | https://client-content-panel-frontend.vercel.app/api/docs (Swagger) |
 | **Demo giriş** | `demo@panel.local` / `demo2026` (giriş ekranındaki "Bilgileri doldur" ile de doldurulabilir) |
 
 Bu belge projeyi ve verdiğim kararları anlatır. Kurulum ve teknik ayrıntılar her uygulamanın kendi README'sindedir: [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md).
@@ -86,7 +87,7 @@ Repo tek, uygulamalar iki ve birbirinden bağımsız. `backend/` ve `frontend/` 
 
 ## Kalite ve çalışma şekli
 
-**Testler gerçek veritabanıyla çalışır.** Backend'de 51 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
+**Testler gerçek veritabanıyla çalışır.** Backend'de 54 API testi uygulamayı `fastify.inject` ile çalıştırır ve her seferinde sıfırdan oluşturulan bir PostgreSQL veritabanı kullanır; veritabanı mock'lanmaz. Ağırlık iş kurallarında: durum geçişleri ve kilit, geçmiş kayıtları, müşteri–içerik ilişkisi, Türkçe arama ve benzersizlik, gecikme kuralı, özet sayıları, validasyon hataları. Ayrıntı: [backend/README.md](backend/README.md#testler).
 
 **CI.** Her pull request'te GitHub Actions backend için tip kontrolü ve testleri (PostgreSQL servisiyle), frontend için lint ve production derlemesini çalıştırır. Vercel her pull request için bir önizleme ortamı kurar.
 
