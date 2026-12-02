@@ -5,10 +5,14 @@ import { containsText, today, turkishOrder } from '../../shared/sql.js';
 import type { ContentStatus } from './content.constants.js';
 import type { ListContentsQuery } from './content.schemas.js';
 
-type Filters = Omit<ListContentsQuery, 'sort' | 'page' | 'pageSize'>;
+/** `assigneeId`: a user id, or null for unassigned contents. */
+export type Filters = Omit<ListContentsQuery, 'sort' | 'page' | 'pageSize' | 'assignee'> & { assigneeId?: string | null };
+export type ListQuery = Filters & Pick<ListContentsQuery, 'sort' | 'page' | 'pageSize'>;
 
 function filterBy(eb: ExpressionBuilder<Database, 'contents'>, filters: Filters) {
   const conditions: Expression<SqlBool>[] = [];
+  if (filters.assigneeId === null) conditions.push(eb('contents.assigneeId', 'is', null));
+  if (filters.assigneeId) conditions.push(eb('contents.assigneeId', '=', filters.assigneeId));
   if (filters.status) conditions.push(eb('contents.status', '=', filters.status));
   if (filters.clientId) conditions.push(eb('contents.clientId', '=', filters.clientId));
   if (filters.type) conditions.push(eb('contents.type', '=', filters.type));
@@ -21,6 +25,7 @@ export function selectContents(db: DB) {
   return db
     .selectFrom('contents')
     .innerJoin('clients', 'clients.id', 'contents.clientId')
+    .leftJoin('users as assignee', 'assignee.id', 'contents.assigneeId')
     .select([
       'contents.id',
       'contents.title',
@@ -33,6 +38,8 @@ export function selectContents(db: DB) {
       'contents.updatedAt',
       'clients.id as clientId',
       'clients.name as clientName',
+      'assignee.id as assigneeId',
+      'assignee.name as assigneeName',
       sql<boolean>`contents.due_date IS NOT NULL AND contents.due_date < ${today} AND contents.status <> 'published'`.as(
         'isOverdue',
       ),
@@ -54,7 +61,7 @@ function sorted(query: ReturnType<typeof selectContents>, sort: ListContentsQuer
   }
 }
 
-export function list(db: DB, { sort, page, pageSize, ...filters }: ListContentsQuery) {
+export function list(db: DB, { sort, page, pageSize, ...filters }: ListQuery) {
   const query = sorted(
     selectContents(db).where((eb) => filterBy(eb, filters)),
     sort,

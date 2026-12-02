@@ -20,7 +20,7 @@ import {
 import { useUrlState } from "@/lib/use-url-state";
 import { useContents } from "./api";
 import { ContentBoard } from "./content-board";
-import { ClientChips, PlatformSelect, SearchInput, TypeSelect } from "./content-filters";
+import { AssigneeSelect, ClientChips, PlatformSelect, SearchInput, TypeSelect } from "./content-filters";
 import { ContentFormDrawer } from "./content-form";
 import { ContentList, StatusTabs } from "./content-list";
 import { DeleteContentDialog } from "./delete-content-dialog";
@@ -31,6 +31,11 @@ const LIST_PAGE_SIZE = 10;
 const pick =<T extends string>(allowed: readonly T[], value?: string) =>
   allowed.includes(value as T) ? (value as T) : undefined;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const validAssignee = (value?: string) =>
+  value === "me" || value === "none" || (value && UUID.test(value)) ? value : undefined;
+
 export function ContentsView() {
   const url = useUrlState();
   const status = pick(CONTENT_STATUSES, url.get("status"));
@@ -38,6 +43,7 @@ export function ContentsView() {
   // A platform filter only makes sense while social posts can be in the result.
   const platformFilterOn = !type || type === PLATFORM_TYPE;
   const platform = platformFilterOn ? pick(CONTENT_PLATFORMS, url.get("platform")) : undefined;
+  const assignee = validAssignee(url.get("assignee"));
   const clientId = url.get("clientId");
   const q = url.get("q");
   const view = url.get("view") === "list" || status ? "list" : "board";
@@ -49,12 +55,12 @@ export function ContentsView() {
   const clients = useClients();
   const contents = useContents(
     view === "list"
-      ? { status, clientId, type, platform, q, page, pageSize: LIST_PAGE_SIZE }
-      : { clientId, type, platform, q },
+      ? { status, clientId, type, platform, assignee, q, page, pageSize: LIST_PAGE_SIZE }
+      : { clientId, type, platform, assignee, q },
   );
   const [toDelete, setToDelete] = useState<Content>();
 
-  const hasFilters = Boolean(status || type || platform || clientId || q);
+  const hasFilters = Boolean(status || type || platform || assignee || clientId || q);
   const setQuery = useCallback((value?: string) => url.set({ q: value, page: null }), [url]);
   const openEdit = (content: Content) => url.set({ edit: content.id, new: null });
   const openCreate = (initialStatus?: ContentStatus) => url.set({ new: "1", edit: null, newStatus: initialStatus });
@@ -77,6 +83,7 @@ export function ContentsView() {
                 url.set({ type: value, page: null, ...(value && value !== PLATFORM_TYPE ? { platform: null } : {}) })
               }
             />
+            <AssigneeSelect value={assignee} onChange={(value) => url.set({ assignee: value, page: null })} />
             {platformFilterOn && (
               <PlatformSelect value={platform} onChange={(value) => url.set({ platform: value, page: null })} />
             )}
@@ -132,7 +139,7 @@ export function ContentsView() {
             <EmptyState
               title="Bu filtrelere uygun içerik bulunamadı"
               action={
-                <Button variant="ghost" size="sm" onClick={() => url.set({ status: null, type: null, platform: null, clientId: null, q: null, page: null })}>
+                <Button variant="ghost" size="sm" onClick={() => url.set({ status: null, type: null, platform: null, assignee: null, clientId: null, q: null, page: null })}>
                   Filtreleri temizle
                 </Button>
               }

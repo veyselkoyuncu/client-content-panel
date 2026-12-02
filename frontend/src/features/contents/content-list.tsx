@@ -1,5 +1,6 @@
 import { Avatar } from "@/components/ui/avatar";
 import { OverdueBadge, StatusBadge } from "@/components/ui/status-badge";
+import { AssigneeAvatar } from "@/components/ui/assignee-avatar";
 import { PlatformTags } from "@/components/ui/platform-tags";
 import { TypeBadge, TypeIconBox } from "@/components/ui/type-icon";
 import { cn } from "@/lib/cn";
@@ -83,9 +84,13 @@ export function ContentList({ contents, onEdit, onDelete }: ListProps) {
             <PlatformTags platforms={content.platforms} className="md:hidden" />
             <StatusBadge status={content.status} />
             {content.isOverdue && <span className="md:hidden"><OverdueBadge /></span>}
+            <AssigneeAvatar assignee={content.assignee} className="md:hidden" />
           </span>
-          <span className={cn("hidden text-[13px] md:block", content.isOverdue ? "font-bold text-danger" : "text-muted")}>
-            {content.dueDate ? formatDueDate(content.dueDate) : "—"}
+          <span className="hidden items-center gap-2 md:flex">
+            <AssigneeAvatar assignee={content.assignee} />
+            <span className={cn("text-[13px]", content.isOverdue ? "font-bold text-danger" : "text-muted")}>
+              {content.dueDate ? formatDueDate(content.dueDate) : "—"}
+            </span>
           </span>
           <div className="hidden md:block">
             <ContentMenu content={content} onEdit={() => onEdit(content)} onDelete={() => onDelete(content)} />

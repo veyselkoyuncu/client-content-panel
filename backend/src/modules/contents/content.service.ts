@@ -10,6 +10,9 @@ import type { CreateContentInput, ListContentsQuery, UpdateContentInput } from '
 const CONTENT_NOT_FOUND = 'İçerik bulunamadı.';
 
 const clientMissing = () => validationError([{ field: 'clientId', message: 'Seçilen müşteri bulunamadı.' }]);
+const assigneeMissing = () => validationError([{ field: 'assigneeId', message: 'Seçilen kişi bulunamadı.' }]);
+
+const ASSIGNEE_FOREIGN_KEY = 'contents_assignee_id_fkey';
 
 const locked = () =>
   conflict('CONTENT_LOCKED', 'Yayındaki içerik düzenlenemez. Değişiklik için önce yayından kaldırın.');
@@ -20,10 +23,14 @@ const invalidTransition = (from: ContentStatus, to: ContentStatus) =>
     `${STATUS_LABELS[from]} durumundaki içerik ${STATUS_LABELS[to]} durumuna taşınamaz.`,
   );
 
-async function withClientCheck<T>(operation: () => Promise<T>): Promise<T> {
+/** Turns a missing client or assignee (foreign key violation) into a field error. */
+async function withReferenceCheck<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation();
   } catch (error) {
+    if (isForeignKeyViolation(error, ASSIGNEE_FOREIGN_KEY)) {
+      throw assigneeMissing();
+    }
     if (isForeignKeyViolation(error)) {
       throw clientMissing();
     }
@@ -46,10 +53,19 @@ async function lockStatus(trx: DB, id: string) {
 const platformsNotAllowed = () =>
   validationError([{ field: 'platforms', message: 'Platform yalnızca sosyal medya içeriğinde seçilebilir.' }]);
 
-export async function listContents(db: DB, query: ListContentsQuery) {
+/** `me` is the signed-in user and `none` means unassigned (null); anything else is a user id. */
+function resolveAssignee(assignee: string | undefined, userId: string): string | null | undefined {
+  if (assignee === 'me') return userId;
+  if (assignee === 'none') return null;
+  return assignee;
+}
+
+export async function listContents(db: DB, { assignee, ...query }: ListContentsQuery, userId: string) {
+  const assigneeId = resolveAssignee(assignee, userId);
+  const filters = { clientId: query.clientId, type: query.type, platform: query.platform, assigneeId, q: query.q };
   const [rows, statusCounts] = await Promise.all([
-    repository.list(db, query),
-    repository.countByStatus(db, { clientId: query.clientId, type: query.type, platform: query.platform, q: query.q }),
+    repository.list(db, { ...query, assigneeId }),
+    repository.countByStatus(db, filters),
   ]);
   const total = query.status
     ? statusCounts[query.status]
@@ -73,7 +89,7 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
   if (input.type !== PLATFORM_TYPE && input.platforms.length > 0) {
     throw platformsNotAllowed();
   }
-  const id = await withClientCheck(() =>
+  const id = await withReferenceCheck(() =>
     db.transaction().execute(async (trx) => {
       const contentId = await repository.insert(trx, input);
       await repository.insertStatusEvent(trx, { contentId, fromStatus: null, toStatus: input.status, userId });
@@ -84,7 +100,7 @@ export async function createContent(db: DB, input: CreateContentInput, userId: s
 }
 
 export async function updateContent(db: DB, id: string, input: UpdateContentInput, userId: string) {
-  await withClientCheck(() =>
+  await withReferenceCheck(() =>
     db.transaction().execute(async (trx) => {
       const { status: current, type: currentType } = await lockContent(trx, id);
       if (current === 'published') {

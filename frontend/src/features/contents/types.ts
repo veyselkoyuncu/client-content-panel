@@ -11,6 +11,7 @@ export interface Content {
   createdAt: string;
   updatedAt: string;
   client: { id: string; name: string };
+  assignee: { id: string; name: string } | null;
   body?: string | null;
   link: string | null;
 }

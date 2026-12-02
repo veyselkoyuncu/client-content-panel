@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import type { Client } from "@/features/clients/api";
+import { useTeam } from "@/features/team/api";
 import { cn } from "@/lib/cn";
 import {
   CONTENT_PLATFORMS,
@@ -175,6 +176,27 @@ export function PlatformSelect({ value, onChange }: { value?: ContentPlatform; o
       {CONTENT_PLATFORMS.map((platform) => (
         <option key={platform} value={platform}>
           {PLATFORM_LABELS[platform]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function AssigneeSelect({ value, onChange }: { value?: string; onChange: (assignee?: string) => void }) {
+  const team = useTeam();
+  return (
+    <select
+      aria-label="Sorumlu"
+      value={value ?? ""}
+      onChange={(event) => onChange(event.target.value || undefined)}
+      className={cn(chip, "min-w-0 border-line bg-surface pr-8 text-ink-soft")}
+    >
+      <option value="">Sorumlu: Tümü</option>
+      <option value="me">Bana atananlar</option>
+      <option value="none">Atanmamış</option>
+      {(team.data ?? []).map((member) => (
+        <option key={member.id} value={member.id}>
+          {member.name}
         </option>
       ))}
     </select>

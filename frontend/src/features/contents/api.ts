@@ -12,6 +12,8 @@ export interface ContentFilters {
   clientId?: string;
   type?: ContentType;
   platform?: ContentPlatform;
+  /** `me`, `none` (unassigned) or a user id. */
+  assignee?: string;
   q?: string;
   page?: number;
   pageSize?: number;
@@ -22,6 +24,7 @@ export interface ContentInput {
   title: string;
   type: ContentType;
   platforms: ContentPlatform[];
+  assigneeId: string | null;
   status: ContentStatus;
   dueDate: string | null;
   body: string | null;

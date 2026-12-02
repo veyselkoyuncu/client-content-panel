@@ -12,6 +12,7 @@ import {
   Share2,
   Smartphone,
   Undo2,
+  UserCheck,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -164,8 +165,12 @@ export function HelpView() {
                 <Kbd>Boşluk</Kbd> ile bırak, <Kbd>Esc</Kbd> ile vazgeç.
               </span>
             </Tip>
+            <Tip icon={UserCheck} title="Sorumlu ata">
+              Her içeriğe bir sorumlu seçilebilir; kartta yuvarlak avatarla görünür. &quot;Sorumlu&quot; filtresindeki
+              &quot;Bana atananlar&quot; seçeneği yalnızca senin işlerini gösterir.
+            </Tip>
             <Tip icon={Link2} title="Filtreler paylaşılabilir">
-              Arama, müşteri, tür, platform ve durum filtreleri adres çubuğunda tutulur. Bağlantıyı paylaşan kişi aynı görünümü
+              Arama, müşteri, tür, platform, sorumlu ve durum filtreleri adres çubuğunda tutulur. Bağlantıyı paylaşan kişi aynı görünümü
               görür.
             </Tip>
             <Tip icon={Smartphone} title="Mobilde">

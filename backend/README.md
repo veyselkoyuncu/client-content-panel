@@ -68,10 +68,10 @@ src/
 
 | Tablo | Amaç |
 |---|---|
-| `users` | Panele giriş yapan hesap yöneticileri |
+| `users` | Ekip üyeleri. Şifresi olanlar panele giriş yapar; şifresi olmayanlar (`password_hash` boş) yalnızca içeriğe sorumlu olarak atanabilir |
 | `sessions` | Aktif oturumlar; cookie token'ının yalnızca SHA-256 hash'i saklanır |
 | `clients` | Ajansın çalıştığı markalar; ad Türkçe kurallara göre benzersiz |
-| `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi, bağlantı (`link`, yalnızca http/https) ve sosyal medya içeriği için platformlar (`platforms`) içerir |
+| `contents` | İçerikler; her biri tek bir müşteriye bağlıdır (`ON DELETE RESTRICT`). İsteğe bağlı teslim tarihi, bağlantı (`link`, yalnızca http/https), sosyal medya içeriği için platformlar (`platforms`) ve sorumlu kişi (`assignee_id`, kullanıcı silinirse boşalır) içerir |
 | `content_status_events` | Her durum değişikliği: önceki ve yeni durum, değiştiren kullanıcı, zaman |
 
 İçerik `type`: `social_post`, `blog_post`, `web_page`, `other`
@@ -88,6 +88,7 @@ Migration'lar `src/db/migrations` altında sıralıdır ve `docker compose up` s
 | `002_content_link` | İçeriğe isteğe bağlı bağlantı alanı |
 | `003_content_status_events` | Durum geçmişi tablosu; mevcut içerikler için geçmiş kayıtları geriye dönük üretilir |
 | `004_content_platforms` | Sosyal medya içeriğine platform listesi; izin verilen değerler ve "yalnızca sosyal medya" kuralı veritabanında da kısıtlı |
+| `005_content_assignee` | İçeriğe isteğe bağlı sorumlu; şifresiz ekip üyelerine izin vermek için `password_hash` boş olabilir |
 
 ### Durum akışı
 
@@ -107,12 +108,13 @@ Health ve login dışındaki tüm endpoint'ler oturum cookie'si gerektirir.
 | POST | `/api/auth/login` | Giriş, oturum cookie'sini oluşturur |
 | POST | `/api/auth/logout` | Çıkış |
 | GET | `/api/auth/me` | Oturumdaki kullanıcı |
+| GET | `/api/users` | Ekip listesi (`id`, `name`), Türkçe sıralı; sorumlu seçimi için |
 | GET | `/api/clients?q=` | Durum bazlı içerik sayılarıyla müşteriler |
 | POST | `/api/clients` | Müşteri oluşturma |
 | GET | `/api/clients/:id` | İçerik sayılarıyla müşteri detayı |
 | PATCH | `/api/clients/:id` | Müşteri güncelleme |
 | DELETE | `/api/clients/:id` | İçeriği olmayan müşteriyi silme |
-| GET | `/api/contents?status=&clientId=&type=&platform=&q=&sort=&page=&pageSize=` | Müşteri bilgisiyle içerikler; `meta.total` filtrelenmiş toplamı, `meta.statusCounts` diğer filtrelere göre durum sayılarını verir. `page` verilirse sonuç sayfalanır (`pageSize` varsayılan 20, en fazla 100) |
+| GET | `/api/contents?status=&clientId=&type=&platform=&assignee=&q=&sort=&page=&pageSize=` | Müşteri ve sorumlu bilgisiyle içerikler; `meta.total` filtrelenmiş toplamı, `meta.statusCounts` diğer filtrelere göre durum sayılarını verir. `page` verilirse sonuç sayfalanır (`pageSize` varsayılan 20, en fazla 100). `assignee`: `me` (oturumdaki kullanıcı), `none` (atanmamış) ya da kullanıcı id |
 | POST | `/api/contents` | İçerik oluşturma (durum verilmezse `draft`) |
 | GET | `/api/contents/:id` | İçerik detayı |
 | PATCH | `/api/contents/:id` | İçerik güncelleme |
@@ -145,10 +147,11 @@ Testler uygulamayı gerçek haliyle (`fastify.inject`) ve gerçek bir PostgreSQL
 npm test
 ```
 
-6 dosyada 39 test:
+7 dosyada 45 test:
 
 | Dosya | Kapsam |
 |---|---|
+| `assignee.test.ts` | Ekip listesi, atama, yeniden atama ve boşaltma, bilinmeyen kişi, `me`/`none`/kişi filtreleri ve sayıları, kullanıcı silinince atamanın boşalması, şifresiz üyenin giriş yapamaması |
 | `auth.test.ts` | Oturumsuz erişimin reddi, hatalı girişte genel hata mesajı, `httpOnly` cookie, çıkışta oturumun geçersizleşmesi |
 | `clients.test.ts` | Müşteri CRUD, alan hataları, Türkçe kurallarla benzersiz ad ve sıralama, içeriği olan müşterinin silinememesi |
 | `contents.test.ts` | İçerik CRUD, müşteri ilişkisi, validasyon hataları, filtreler, arama, sıralama, sayfalama, gecikme kuralı |

@@ -22,6 +22,11 @@ const platforms = z
   .refine((values) => values.every(isPlatform), { error: 'Geçerli platformlar seçin.' })
   .transform((values) => CONTENT_PLATFORMS.filter((value) => values.includes(value)));
 
+const assigneeId = z
+  .uuid({ error: 'Geçerli bir kişi seçin.' })
+  .nullish()
+  .transform((value) => value ?? null);
+
 const dueDate = z.iso
   .date({ error: 'Geçerli bir tarih girin (YYYY-AA-GG).' })
   .nullish()
@@ -32,6 +37,7 @@ export const createContentSchema = z.object({
   title,
   type,
   platforms: platforms.default([]),
+  assigneeId,
   status: status.default('draft'),
   body: optionalText(10000),
   link: optionalUrl(2048),
@@ -39,7 +45,7 @@ export const createContentSchema = z.object({
 });
 
 export const updateContentSchema = z
-  .object({ clientId, title, type, platforms, status, body: optionalText(10000), link: optionalUrl(2048), dueDate })
+  .object({ clientId, title, type, platforms, assigneeId, status, body: optionalText(10000), link: optionalUrl(2048), dueDate })
   .partial();
 
 export const updateStatusSchema = z.object({ status });
@@ -51,6 +57,10 @@ export const listContentsQuerySchema = z.object({
   clientId: z.uuid({ error: 'Geçersiz müşteri.' }).optional(),
   type: type.optional(),
   platform: platform.optional(),
+  // `me` is the signed-in user, `none` the unassigned contents.
+  assignee: z
+    .union([z.literal('me'), z.literal('none'), z.uuid()], { error: 'Geçersiz sorumlu filtresi.' })
+    .optional(),
   q: searchQuery,
   sort: z.enum(CONTENT_SORTS, { error: 'Geçersiz sıralama.' }).default('-updatedAt'),
   page: z.coerce.number({ error: 'Geçersiz sayfa.' }).int().min(1, { error: 'Geçersiz sayfa.' }).optional(),

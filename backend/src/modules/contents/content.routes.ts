@@ -14,7 +14,7 @@ const NOT_FOUND = 'İçerik bulunamadı.';
 export const contentRoutes: FastifyPluginAsync = async (app) => {
   app.get('/contents', async (request) => {
     const query = parseInput(listContentsQuerySchema, request.query);
-    const { items, meta } = await contentService.listContents(app.db, query);
+    const { items, meta } = await contentService.listContents(app.db, query, request.user!.id);
     return { data: items, meta };
   });
 

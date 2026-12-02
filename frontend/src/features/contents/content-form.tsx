@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { StatusDot } from "@/components/ui/status-badge";
 import { TypeIcon } from "@/components/ui/type-icon";
 import { useClients } from "@/features/clients/api";
+import { useTeam } from "@/features/team/api";
 import { ApiError, mergeErrors } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import {
@@ -47,6 +48,7 @@ function ContentFormBody({ initial, contentId, readOnly, onSaved, onSavingChange
     ? [initial.status, ...ALLOWED_TRANSITIONS[initial.status]]
     : INITIAL_STATUSES;
   const clients = useClients();
+  const team = useTeam();
   const save = useSaveContent(contentId);
   const [values, setValues] = useState(initial);
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
@@ -121,6 +123,18 @@ function ContentFormBody({ initial, contentId, readOnly, onSaved, onSavingChange
             {clients.data.map((client) => (
               <option key={client.id} value={client.id}>
                 {client.name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Sorumlu" error={errors.assigneeId} hint="İçeriği hazırlayıp takip edecek kişi.">
+        {(props) => (
+          <Select {...props} value={values.assigneeId ?? ""} onChange={(e) => update("assigneeId", e.target.value || null)}>
+            <option value="">Atanmamış</option>
+            {(team.data ?? []).map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
               </option>
             ))}
           </Select>
@@ -250,6 +264,7 @@ export function ContentFormDrawer({ open, contentId, defaults, onClose, onDelete
         title: existing.data.title,
         type: existing.data.type,
         platforms: existing.data.platforms,
+        assigneeId: existing.data.assignee?.id ?? null,
         status: existing.data.status,
         dueDate: existing.data.dueDate,
         body: existing.data.body ?? null,
@@ -260,6 +275,7 @@ export function ContentFormDrawer({ open, contentId, defaults, onClose, onDelete
         title: "",
         type: "social_post",
         platforms: [],
+        assigneeId: null,
         status: defaultStatus,
         dueDate: null,
         body: null,
