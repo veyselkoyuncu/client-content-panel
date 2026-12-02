@@ -18,7 +18,7 @@ export function registerErrorHandling(app: FastifyInstance) {
 
     request.log.error({ err: error }, 'Unhandled error');
     return reply.status(500).send({
-      error: { code: 'INTERNAL_ERROR', message: 'Beklenmeyen bir hata oluştu.' },
+      error: { code: 'INTERNAL_ERROR', message: 'Sunucuda beklenmeyen bir hata oluştu. Biraz sonra tekrar deneyin.' },
     });
   });
 

@@ -56,7 +56,7 @@ export interface ContentStatusEventsTable {
   contentId: string | null;
   action: EventAction;
   fromStatus: ContentStatus | null;
-  /** Null only for `deleted` events. */
+  /** Null for `deleted` and `assigned` events. */
   toStatus: ContentStatus | null;
   contentTitle: string;
   clientId: string | null;
