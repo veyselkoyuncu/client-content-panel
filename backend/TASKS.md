@@ -44,5 +44,5 @@
 - [ ] MIT license
 
 ## Release
-- [ ] Refresh demo data before release
-- [ ] CORS origin for the deployed frontend
+- [x] Refresh demo data before release (platforms, assignees and assignment history on the live data)
+- [x] No CORS needed: the frontend proxies `/api` on its own origin

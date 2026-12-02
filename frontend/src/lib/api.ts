@@ -49,14 +49,19 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const error = payload?.error;
-    throw new ApiError(
-      response.status,
-      error?.code ?? "UNKNOWN_ERROR",
-      error?.message ?? "Beklenmeyen bir hata oluştu.",
-      error?.details ?? [],
-    );
+    if (!error?.code) throw fallbackError(response.status);
+    throw new ApiError(response.status, error.code, error.message, error.details ?? []);
   }
   return payload as T;
+}
+
+// A response without the API error body did not come from the API: the proxy
+// answers 5xx on its own when the API is down or does not respond.
+function fallbackError(status: number) {
+  if (status >= 500) {
+    return new ApiError(status, "API_UNAVAILABLE", "Sunucuya şu anda ulaşılamıyor. Biraz sonra tekrar deneyin.");
+  }
+  return new ApiError(status, "UNKNOWN_ERROR", `İstek tamamlanamadı (HTTP ${status}). Sayfayı yenileyip tekrar deneyin.`);
 }
 
 export const api = {

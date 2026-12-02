@@ -46,7 +46,7 @@
 - [x] Activity page: deleted contents shown without a link, "Deleted" filter
 - [x] API docs link in the help page
 - [x] Assignee changes in the content history and on the activity page
-- [ ] Clear error messages: say when the API cannot be reached instead of the generic "unexpected error"
+- [x] Clear error messages: say when the API cannot be reached instead of the generic "unexpected error"
 - [ ] README: new features, screenshots
 
 ## Quality
